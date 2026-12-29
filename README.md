@@ -8,6 +8,10 @@ Better Hotkeys is maintained here, on a best-effort basis.
 
 The mod is unofficial and is not supported or endorsed by PLAION or KING Art. It has been tested in local skirmish matches only; online and ranked use is not supported and the developer's moderation and anti-cheat rules still apply. Read [Support and online play](mod/BetterHotkeys/README.md#support-and-online-play) before using it against other players.
 
+![The editor on a unit: its card, wargear plan and keys](docs/ui-assets/editor-unit.png)
+
+More in [editor screenshots](docs/ui-assets/README.md).
+
 ## Download
 
 Get the zip from [Releases](https://github.com/NewbornAI/BetterHotkeys/releases) or Nexus Mods, and follow the [installation steps](mod/BetterHotkeys/README.md#install--uninstall). The [BepInEx Pack for Dawn of War 4](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2) is required. Report bugs in [Issues](https://github.com/NewbornAI/BetterHotkeys/issues).
@@ -65,4 +69,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Do not add game DLLs, generated BepInEx 
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The license covers Better Hotkeys' code and documentation. Dawn of War IV and its assets remain the property of their owners and are not licensed by this repository.
+MIT. See [LICENSE](LICENSE). The license covers Better Hotkeys' code and documentation. The screenshots in [docs/ui-assets](docs/ui-assets) show the game's art and are not covered. Dawn of War IV and its assets remain the property of their owners and are not licensed by this repository.

@@ -1,17 +1,17 @@
 # Editor screenshots
 
-*The in-game editor skinned with the game's own UI assets, as of 2026-12-17; 1.4 changed the background and borders.*
+*The in-game editor in Better Hotkeys 1.4.*
 
-The window uses the game's dark background, winged title plate, clickable and gold dropdown frames, the `Saira-Regular SDF` body font, the `Grenze-SemiBold SDF` title font, and the palette from the game's `StyleSheet` and `UIColorConfig`.
+The window uses the game's own background, title plate, frames, fonts and palette. The mod resolves every sprite by name from the game's loaded `SpriteAtlas` at runtime; the plugin source and release zip ship no game image. The design notes are in [.agents/notes/editor-ui.md](../../.agents/notes/editor-ui.md).
 
-The mod resolves every sprite by name from the game's loaded `SpriteAtlas` at runtime. The plugin source and release zip ship no game image. The design notes are in [.agents/notes/editor-ui.md](../../.agents/notes/editor-ui.md).
+The keys shown are one player's AZERTY setup, not the defaults (gold: changed from the game's key). The editor opens with Ctrl+Shift+F10 by default.
 
-## Screenshots
+## Global tab
 
-![Cybernetica Datasmith editor](editor-datasmith.png)
+![Global tab: the game's hotkeys, the mod's hotkeys and the defaults](editor-global.png)
 
-![Skitarii Vanguards editor](editor-vanguard-plan.png)
+## Faction tab
 
-![Global editor tab](editor-global.png)
+![Adeptus Mechanicus tab: the Technoarcheologist's card, wargear plan and keys](editor-unit.png)
 
-These are captures of the game running with the mod. They show the game's UI art and are included for reference. The screenshots and the game UI they show are not covered by the repository's MIT license.
+These are captures of the game running with the mod. The screenshots and the game UI they show are not covered by the repository's MIT license.
