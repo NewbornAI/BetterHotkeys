@@ -1,0 +1,213 @@
+{
+  "name": "building_upgrade_keys",
+  "description": "A building's own upgrades have the keys the editor shows, on the button and when pressed: a key set for one building (Requisition Point, Power Node) replaces the place's key, a Requisition Point key saved under another faction's version of the upgrade counts too, and a Power Node's second and third generator, for which the game shows no key, take the key of their place.",
+  "order": 60,
+  "spot": [
+    159,
+    95,
+    40
+  ],
+  "arena": {
+    "aiOff": true,
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 157,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Skill_0": "W",
+      "InGameStructureCommands/Structure_Skill_2": "F9"
+    },
+    "Units": {
+      "bdg_com_requisition_s1": {
+        "upg_spm_listeningpost": {
+          "Key": "F8"
+        }
+      },
+      "bdg_adm_powernode_open_s1": {
+        "upg_adm_powergenerator2": {
+          "Key": "F7"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 5000, "tolerance": 200
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 5000, "tolerance": 200
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_com_requisition_s1",
+      "at": [
+        [
+          150,
+          85
+        ]
+      ]
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_powernode_open_s1",
+      "at": [
+        [
+          170,
+          85
+        ]
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "select",
+      "unit": "bdg_com_requisition_s1",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "assert",
+      "what": "log",
+      "since": "start",
+      "contains": "Structure_Skill_0=upg_adm_listeningpost:F8",
+      "label": "the Requisition Point's own key"
+    },
+    {
+      "do": "assert",
+      "what": "card",
+      "contains": [
+        "upg_adm_listeningpost chord F8 blocked False owned False passive False shown F8"
+      ],
+      "label": "keys on the buttons",
+      "timeout": 3
+    },
+    {
+      "do": "screenshot",
+      "name": "requisition"
+    },
+    {
+      "do": "press",
+      "keys": "W",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "log",
+      "contains": "Game key for upg_adm_listeningpost (Structure_Skill_0) ignored: re-keyed to F8",
+      "label": "the place's key does nothing where the building has its own",
+      "timeout": 3
+    },
+    {
+      "do": "press",
+      "keys": "F8",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "log",
+      "contains": "Key F8 -> upg_adm_listeningpost",
+      "label": "F8 buys it",
+      "timeout": 3
+    },
+    {
+      "do": "dump"
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_powernode_open_s1",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "assert",
+      "what": "card",
+      "contains": [
+        "upg_adm_powergenerator1 chord W blocked False owned True passive False shown W",
+        "upg_adm_powergenerator2 chord F7 blocked False owned False passive False shown F7",
+        "upg_adm_powergenerator3 chord F9 blocked False owned False passive False shown F9"
+      ],
+      "label": "keys on the buttons",
+      "timeout": 3
+    },
+    {
+      "do": "screenshot",
+      "name": "powernode"
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator2",
+      "total": 1,
+      "timeout": 3,
+      "label": "F7 buys the second generator"
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator1",
+      "total": 0,
+      "timeout": 3,
+      "label": "only that one"
+    },
+    {
+      "do": "press",
+      "keys": "F9",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator3",
+      "total": 1,
+      "timeout": 3,
+      "label": "the third takes its place's key"
+    },
+    {
+      "do": "press",
+      "keys": "W",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator1",
+      "total": 1,
+      "timeout": 3,
+      "label": "the first keeps the game's key"
+    }
+  ]
+}

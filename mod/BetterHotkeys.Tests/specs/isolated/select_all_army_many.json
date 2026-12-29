@@ -1,0 +1,20 @@
+{
+  "name": "select_all_army_many",
+  "description": "Select all army with 32 squads: selected in one command, without a visible hitch. One by one it took about 100 ms in one frame (a player's log of 2026-12-25 shows the same 'global keys' spike).",
+  "order": 62,
+  "arena": {
+    "spawns": [
+      { "unit": "unit_adm_skivanguard_radium_default", "slot": 1, "x": 166, "y": 95, "count": 32, "spacing": 5 },
+      { "unit": "unit_adm_datasmith_standard_default", "slot": 1, "x": 150, "y": 85 }
+    ]
+  },
+  "profile": { "AutoCastByDefault": [], "SelectAllArmy": "Ctrl+F7" },
+  "steps": [
+    { "do": "waitUntil", "label": "most of the squads are there", "what": "units", "unit": "unit_adm_skivanguard", "min": 28, "timeout": 40, "setup": true },
+    { "do": "wait", "seconds": 6 },
+    { "do": "press", "keys": "Ctrl+F7", "after": 1.5 },
+    { "do": "assert", "label": "the whole army, no builder", "what": "selection", "include": ["unit_adm_skivanguard"], "exclude": ["unit_adm_datasmith"], "allOwn": "unit_adm_skivanguard", "timeout": 3 },
+    { "do": "perf", "label": "frame cost of the press" },
+    { "do": "assert", "label": "not one by one", "what": "log", "since": "press", "contains": "one by one", "absent": true, "timeout": 1 }
+  ]
+}

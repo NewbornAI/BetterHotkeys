@@ -1,0 +1,318 @@
+{
+  "name": "buildings_galleries",
+  "description": "Resurrection Galleries with BuildingSelection All: with several selected, a unit is chosen for the active gallery; with Ctrl held, for every selected one.",
+  "order": 1,
+  "spot": [
+    305,
+    -135,
+    40
+  ],
+  "arena": {
+    "playerFaction": "Necron",
+    "enemyFaction": "AdeptusMechanicus",
+    "spawns": []
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "BuildingSelection": "All",
+    "BuildingsBar": true
+  },
+  "steps": [
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_nec_restoration_s1",
+      "at": [
+        [
+          305,
+          -135
+        ],
+        [
+          285,
+          -135
+        ],
+        [
+          265,
+          -135
+        ]
+      ],
+      "slot": 1,
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "select",
+      "unit": "bdg_nec_restoration_s1",
+      "type": "Structure",
+      "count": 3,
+      "anywhere": true
+    },
+    {
+      "do": "press",
+      "keys": "G",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "the key sets the active gallery only",
+      "contains": [],
+      "counts": {
+        "resurrects unit_nec_warrior_gaussflayer_default": 1,
+        "resurrects nothing": 2
+      }
+    },
+    {
+      "do": "press",
+      "keys": "Tab",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "after Tab, the next one",
+      "contains": [],
+      "counts": {
+        "resurrects unit_nec_warrior_gaussflayer_default": 1,
+        "resurrects unit_nec_scarabs_standard_default": 1,
+        "resurrects nothing": 1
+      }
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "the box shows the other picks",
+      "contains": [
+        "-1:#",
+        "=unit_nec_warrior_gaussflayer_default",
+        "1:#",
+        "=nothing"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "each"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "the Ctrl hint",
+      "contains": [
+        "hint: Ctrl All galleries, room"
+      ]
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "lit while Ctrl is held",
+      "contains": [
+        "hint: Ctrl All galleries (lit)"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "hint_lit"
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "galleryLine",
+      "text": "Select a unit type to resurrect, please"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "a longer text: the short hint",
+      "contains": [
+        "hint: Ctrl All, room"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "hint_short"
+    },
+    {
+      "do": "galleryLine",
+      "text": "Select a unit type to resurrect"
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+G",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "Ctrl + key sets all three",
+      "contains": [],
+      "counts": {
+        "resurrects unit_nec_warrior_gaussflayer_default": 3
+      }
+    },
+    {
+      "do": "screenshot",
+      "name": "all"
+    },
+    {
+      "do": "uiClick",
+      "at": [
+        1781,
+        692
+      ]
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "a click on a unit: the active gallery only",
+      "counts": {
+        "resurrects unit_nec_warrior_gaussflayer_default": 2
+      }
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "uiClick",
+      "at": [
+        1679,
+        692
+      ]
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "Ctrl + click: all three",
+      "counts": {
+        "resurrects unit_nec_scarabs_standard_default": 3
+      }
+    },
+    {
+      "do": "screenshot",
+      "name": "ctrl_click"
+    },
+    {
+      "do": "uiClick",
+      "at": [
+        1822,
+        581
+      ],
+      "label": "the small card on the right"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "it is the active one now",
+      "selected": 3,
+      "mainChanged": true
+    },
+    {
+      "do": "screenshot",
+      "name": "picked"
+    },
+    {
+      "do": "uiClick",
+      "at": [
+        455,
+        955
+      ],
+      "label": "the HQ in the bar"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "selected": 1,
+      "contains": [
+        "hint: none"
+      ]
+    },
+    {
+      "do": "uiClick",
+      "at": [
+        492,
+        955
+      ],
+      "label": "the galleries in the bar"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "selected": 3
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+G",
+      "after": 0.8
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 9000,
+      "tolerance": 200
+    },
+    {
+      "do": "setHealth",
+      "unit": "unit_nec_warrior",
+      "type": "Unit",
+      "percent": 0
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "resurrecting",
+      "contains": [
+        "(now)",
+        "1 at work"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "resurrecting"
+    },
+    {
+      "do": "assert",
+      "label": "the editor lists the gallery's units as the game does",
+      "what": "log",
+      "contains": "Editor production matches the game's HUD for bdg_nec_restoration_s1",
+      "since": "start"
+    },
+    {
+      "do": "editor",
+      "unit": "bdg_nec_restoration_s1",
+      "tab": "units",
+      "label": "the gallery's units in the editor",
+      "contains": [
+        "production: "
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "gallery_editor"
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ]
+}

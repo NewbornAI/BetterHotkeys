@@ -1,0 +1,127 @@
+{
+  "name": "building_plan_number",
+  "description": "A building's planned upgrades are numbered among what it offers: an item it no longer has (a Necron power generator kept in an Adeptus Mechanicus power node's plan from before 1.0.1) takes no number, so the first shown is #1. In the Global tab a game key you changed has its caption in gold, without a glyph; its rebind popup has Revert to game key, which gives the game's own key back (Clear leaves it with no key).",
+  "order": 3,
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Order_Slot_0": "P"
+    },
+    "UpgradePlans": {
+      "bdg_adm_powernode_open_s1": [
+        "upg_nec_powergenerator1",
+        "upg_adm_powergenerator1",
+        "upg_adm_powergenerator2"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "editor",
+      "unit": "bdg_adm_powernode_open_s1",
+      "tab": "units",
+      "label": "power node card open"
+    },
+    {
+      "do": "assert",
+      "what": "uiText",
+      "contains": [
+        "#1",
+        "#2"
+      ],
+      "lacks": [
+        "#3"
+      ],
+      "label": "planned generators are #1 and #2"
+    },
+    {
+      "do": "screenshot",
+      "name": "powernode"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "global tab"
+    },
+    {
+      "do": "screenshot",
+      "name": "global"
+    },
+    {
+      "do": "assert",
+      "what": "uiText",
+      "contains": [
+        "Demolish"
+      ],
+      "lacks": [
+        "↺"
+      ],
+      "label": "Demolish caption, no ↺ glyph"
+    },
+    {
+      "do": "editor",
+      "click": "action|InGameStructureCommands/Structure_Order_Slot_0",
+      "label": "Demolish's rebind popup",
+      "settle": 0.5
+    },
+    {
+      "do": "assert",
+      "what": "uiText",
+      "contains": [
+        "Revert to game key"
+      ],
+      "label": "the popup offers Revert to game key"
+    },
+    {
+      "do": "screenshot",
+      "name": "popup"
+    },
+    {
+      "do": "editor",
+      "clickCaptureButton": "revert",
+      "label": "click Revert to game key",
+      "contains": [
+        "capture none"
+      ]
+    },
+    {
+      "do": "editor",
+      "click": "action|InGameStructureCommands/Structure_Order_Slot_0",
+      "label": "popup again, now the game's key",
+      "settle": 0.5
+    },
+    {
+      "do": "assert",
+      "what": "uiText",
+      "lacks": [
+        "Revert to game key"
+      ],
+      "label": "no Revert on a game key"
+    },
+    {
+      "do": "editor",
+      "clickCaptureButton": "cancel",
+      "label": "cancel"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "assert",
+      "what": "gameAction",
+      "action": "InGameStructureCommands/Structure_Order_Slot_0",
+      "keys": [
+        "R"
+      ],
+      "absent": [
+        "P"
+      ],
+      "label": "Demolish is back on the game's R"
+    }
+  ]
+}

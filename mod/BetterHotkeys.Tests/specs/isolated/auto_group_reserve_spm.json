@@ -1,0 +1,94 @@
+{
+  "name": "auto_group_reserve_spm",
+  "description": "SpaceMarine: a unit of an auto-add type joins its group when it comes out of the reserve, also when it was in the group before it went in (the game takes it out of its groups then).",
+  "order": 1,
+  "spot": [
+    289,
+    -156,
+    60
+  ],
+  "arena": {
+    "playerFaction": "SpaceMarine",
+    "enemyFaction": "Necron",
+    "spawns": []
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "AutoGroups": {
+      "3": [
+        "unit_spm_infiltrat_boltcarbine_default"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "press",
+      "keys": "Digit3",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "the unit on the field joined",
+      "what": "selection",
+      "count": 1,
+      "allOwn": "unit_spm_infiltrat_boltcarbine_default"
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 9000,
+      "tolerance": 100
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 9000,
+      "tolerance": 100
+    },
+    {
+      "do": "reserve",
+      "unit": "unit_spm_infiltrat_boltcarbine_default",
+      "at": [
+        166,
+        95
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Digit3",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "a unit produced into the reserve joins once deployed",
+      "what": "selection",
+      "allOwn": "unit_spm_infiltrat_boltcarbine_default",
+      "count": 2
+    },
+    {
+      "do": "reserve",
+      "unit": "unit_spm_infiltrat_boltcarbine_default",
+      "from": "field",
+      "at": [
+        166,
+        95
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Digit3",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "a unit back from the reserve joins its group again",
+      "what": "selection",
+      "allOwn": "unit_spm_infiltrat_boltcarbine_default",
+      "count": 2
+    }
+  ]
+}

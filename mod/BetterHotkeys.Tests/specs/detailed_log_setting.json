@@ -1,0 +1,80 @@
+{
+  "name": "detailed_log_setting",
+  "description": "The detailed log is a setting in the editor's Global tab (Defaults, \"Detailed log\", off by default for players; the harness turns it on for every test). Switched off from the editor, the mod's detailed lines stop (a card change logs nothing); switched on again, they come back.",
+  "order": 76,
+  "profile": {
+    "AutoCastByDefault": []
+  },
+  "steps": [
+    {
+      "do": "editor",
+      "tab": "global"
+    },
+    {
+      "do": "assert",
+      "label": "the setting is in the Global tab",
+      "what": "uiText",
+      "contains": [
+        "Detailed log"
+      ]
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Detailed log",
+      "label": "switch it off"
+    },
+    {
+      "do": "assert",
+      "label": "switched off",
+      "what": "log",
+      "since": "start",
+      "contains": "Detailed log: off."
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "snapshot",
+      "name": "off"
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "assert",
+      "label": "no detailed line while off (a new card logs nothing)",
+      "what": "log",
+      "since": "off",
+      "contains": "Card for",
+      "absent": true
+    },
+    {
+      "do": "editor",
+      "tab": "global"
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Detailed log",
+      "label": "switch it on again"
+    },
+    {
+      "do": "assert",
+      "label": "switched on",
+      "what": "log",
+      "since": "off",
+      "contains": "Detailed log: on."
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "global_slot_conflicts",
+  "description": "Two slots of one card row on one key (Produce Unit 1 and 6, Build Structure 1 and 6) are conflicts in the Global tab. The same key in two different rows (Produce Unit 2 and Build Structure 2) is not: they are never on one card.",
+  "order": 4,
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Slot_0": "Ctrl+F11",
+      "InGameStructureCommands/Structure_Slot_5": "Ctrl+F11",
+      "InGameCommandsBuilding/Building_Slot_0": "Ctrl+F12",
+      "InGameCommandsBuilding/Building_Slot_5": "Ctrl+F12",
+      "InGameStructureCommands/Structure_Slot_1": "Ctrl+F10",
+      "InGameCommandsBuilding/Building_Slot_1": "Ctrl+F10"
+    }
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "slot 1 and slot 6 of one row clash; one key in two rows does not",
+      "contains": [
+        "Ctrl+F11: ",
+        "Ctrl+F12: "
+      ],
+      "lacks": [
+        "Ctrl+F10: ",
+        "one key for two buttons"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "global"
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ]
+}

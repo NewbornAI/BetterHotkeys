@@ -1,0 +1,212 @@
+{
+  "name": "buildings_bar_resolution",
+  "description": "The buildings bar stays just above the unit bar's left end, at the HUD's own scale, on 16:9, 16:10, 4:3 and ultrawide screens, with small and large UI. Not part of --all: Unity remembers the window size in the registry.",
+  "order": 77,
+  "spot": [
+    305,
+    -135,
+    40
+  ],
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": []
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "BuildingsBar": true
+  },
+  "steps": [
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_production1_s1",
+      "at": [
+        [
+          305,
+          -135
+        ],
+        [
+          285,
+          -135
+        ]
+      ],
+      "slot": 1,
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "uiSize",
+      "value": "small"
+    },
+    {
+      "do": "resolution",
+      "size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "do": "barPlace",
+      "label": "1280 x 720, small UI",
+      "screen": [
+        1280,
+        720
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "1280x720_small"
+    },
+    {
+      "do": "resolution",
+      "size": [
+        1440,
+        900
+      ]
+    },
+    {
+      "do": "barPlace",
+      "label": "1440 x 900, small UI",
+      "screen": [
+        1440,
+        900
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "1440x900_small"
+    },
+    {
+      "do": "resolution",
+      "size": [
+        1024,
+        768
+      ]
+    },
+    {
+      "do": "barPlace",
+      "label": "1024 x 768, small UI",
+      "screen": [
+        1024,
+        768
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "1024x768_small"
+    },
+    {
+      "do": "resolution",
+      "size": [
+        1920,
+        810
+      ]
+    },
+    {
+      "do": "barPlace",
+      "label": "1920 x 810, small UI",
+      "screen": [
+        1920,
+        810
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "1920x810_small"
+    },
+    {
+      "do": "uiSize",
+      "value": "large"
+    },
+    {
+      "do": "resolution",
+      "size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "do": "barPlace",
+      "label": "1280 x 720, large UI",
+      "screen": [
+        1280,
+        720
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "1280x720_large"
+    },
+    {
+      "do": "resolution",
+      "size": [
+        1440,
+        900
+      ]
+    },
+    {
+      "do": "barPlace",
+      "label": "1440 x 900, large UI",
+      "screen": [
+        1440,
+        900
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "1440x900_large"
+    },
+    {
+      "do": "resolution",
+      "size": [
+        1024,
+        768
+      ]
+    },
+    {
+      "do": "barPlace",
+      "label": "1024 x 768, large UI",
+      "screen": [
+        1024,
+        768
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "1024x768_large"
+    },
+    {
+      "do": "resolution",
+      "size": [
+        1920,
+        810
+      ]
+    },
+    {
+      "do": "barPlace",
+      "label": "1920 x 810, large UI",
+      "screen": [
+        1920,
+        810
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "1920x810_large"
+    },
+    {
+      "do": "uiSize",
+      "value": "small"
+    },
+    {
+      "do": "resolution"
+    },
+    {
+      "do": "barPlace",
+      "label": "back to the player's screen"
+    }
+  ]
+}

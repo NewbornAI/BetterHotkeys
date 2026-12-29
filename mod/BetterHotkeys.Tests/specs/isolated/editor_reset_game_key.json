@@ -1,0 +1,98 @@
+{
+  "name": "editor_reset_game_key",
+  "description": "A game action key saved equal to the game's own key is no change: the editor offers no Reset for it; a different key gets Reset (variant port). Capturing the game's own key removes the override.",
+  "order": 81,
+  "arena": {
+    "playerFaction": "Ork",
+    "spawns": [
+      {
+        "unit": "unit_ork_gretchin_blasta_default",
+        "slot": 1,
+        "x": 60,
+        "y": 44
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": "",
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Research_0": "L",
+      "InGameStructureCommands/Structure_Research_1": "Y"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "battle and a unit are ready",
+      "what": "units",
+      "unit": "unit_ork_gretchin",
+      "min": 1,
+      "timeout": 40
+    },
+    {
+      "do": "editor",
+      "label": "research slot 1 saved as its game key L: no Reset",
+      "unit": "bdg_adm_hq_s1",
+      "tab": "units",
+      "slot": "res:0",
+      "contains": [
+        "[reset off]"
+      ],
+      "lacks": [
+        "[reset on]"
+      ]
+    },
+    {
+      "do": "editor",
+      "label": "research slot 2 saved as Y (game: ;): Reset offered",
+      "unit": "bdg_adm_hq_s1",
+      "tab": "units",
+      "slot": "res:1",
+      "contains": [
+        "[reset on]"
+      ]
+    },
+    {
+      "do": "editor",
+      "label": "click research slot 2's key box: capture opens",
+      "unit": "bdg_adm_hq_s1",
+      "tab": "units",
+      "slot": "res:1",
+      "clickKeyBox": 0,
+      "settle": 0.5,
+      "contains": [
+        "capture Research slot 2"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Semicolon",
+      "after": 0.6
+    },
+    {
+      "do": "editor",
+      "label": "saving the game's own key (;) removes the override: no Reset",
+      "unit": "bdg_adm_hq_s1",
+      "tab": "units",
+      "slot": "res:1",
+      "contains": [
+        "capture none",
+        "[reset off]"
+      ],
+      "lacks": [
+        "[reset on]"
+      ]
+    },
+    {
+      "do": "editor",
+      "label": "close the editor",
+      "close": true
+    }
+  ],
+  "spot": [
+    60,
+    44,
+    15
+  ]
+}

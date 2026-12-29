@@ -1,0 +1,107 @@
+{
+  "name": "powernode_faction_upgrades",
+  "description": "Each faction's Power Node offers only that faction's power generators in the editor (the game data lists all four).",
+  "arena": {
+    "playerFaction": "Ork",
+    "spawns": [
+      {
+        "unit": "unit_ork_gretchin_blasta_default",
+        "slot": 1,
+        "x": 60,
+        "y": 44
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": ""
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "battle and a unit are ready",
+      "what": "units",
+      "unit": "unit_ork_gretchin",
+      "min": 1,
+      "timeout": 40
+    },
+    {
+      "do": "editor",
+      "label": "the AdMech Power Node lists only its own generators",
+      "unit": "bdg_adm_powernode_edge_s1",
+      "tab": "units",
+      "contains": [
+        "upg_adm_powergenerator1"
+      ],
+      "lacks": [
+        "upgrades: upg_nec_powergenerator",
+        "upgrades: upg_spm_powergenerator",
+        "upgrades: upg_ork_powergenerator",
+        ", upg_nec_powergenerator",
+        ", upg_spm_powergenerator",
+        ", upg_ork_powergenerator"
+      ]
+    },
+    {
+      "do": "editor",
+      "label": "the Necron Power Node lists only its own generators",
+      "unit": "bdg_nec_powernode_edge_s1",
+      "tab": "units",
+      "contains": [
+        "upg_nec_powergenerator1"
+      ],
+      "lacks": [
+        "upgrades: upg_adm_powergenerator",
+        "upgrades: upg_spm_powergenerator",
+        "upgrades: upg_ork_powergenerator",
+        ", upg_adm_powergenerator",
+        ", upg_spm_powergenerator",
+        ", upg_ork_powergenerator"
+      ]
+    },
+    {
+      "do": "editor",
+      "label": "the Space Marine Power Node lists only its own generators",
+      "unit": "bdg_spm_powernode_edge_s1",
+      "tab": "units",
+      "contains": [
+        "upg_spm_powergenerator1"
+      ],
+      "lacks": [
+        "upgrades: upg_adm_powergenerator",
+        "upgrades: upg_nec_powergenerator",
+        "upgrades: upg_ork_powergenerator",
+        ", upg_adm_powergenerator",
+        ", upg_nec_powergenerator",
+        ", upg_ork_powergenerator"
+      ]
+    },
+    {
+      "do": "editor",
+      "label": "the Ork Power Node lists only its own generators",
+      "unit": "bdg_ork_powernode_edge_s1",
+      "tab": "units",
+      "contains": [
+        "upg_ork_powergenerator1"
+      ],
+      "lacks": [
+        "upgrades: upg_adm_powergenerator",
+        "upgrades: upg_nec_powergenerator",
+        "upgrades: upg_spm_powergenerator",
+        ", upg_adm_powergenerator",
+        ", upg_nec_powergenerator",
+        ", upg_spm_powergenerator"
+      ]
+    },
+    {
+      "do": "editor",
+      "label": "close the editor",
+      "close": true
+    }
+  ],
+  "spot": [
+    60,
+    44,
+    15
+  ]
+}

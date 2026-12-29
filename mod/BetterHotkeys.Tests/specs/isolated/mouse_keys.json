@@ -1,0 +1,155 @@
+{
+  "name": "mouse_keys",
+  "description": "Mouse 4 and 5 are bindable (Mouse4 selects the closest idle builder, Mouse5 retreats through a card ability); Mouse 1-3 are refused as hotkeys (the profile's Mouse1/2/3 stances are ignored and Mouse3 does nothing).",
+  "order": 77,
+  "arena": {
+    "playerFaction": "Ork",
+    "spawns": [
+      {
+        "unit": "unit_ork_gretchin_blasta_default",
+        "slot": 1,
+        "x": 120,
+        "y": -60
+      },
+      {
+        "unit": "unit_ork_mekboy_standard_default",
+        "slot": 1,
+        "x": 135,
+        "y": -60
+      },
+      {
+        "unit": "unit_ork_shootaboy_shoota_default",
+        "slot": 1,
+        "x": 145,
+        "y": -60
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastToggleModifier": "Alt",
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": "Mouse4",
+    "StanceAggressive": "Mouse1",
+    "StanceDefensive": "Mouse2",
+    "StanceHold": "Mouse3",
+    "Abilities": {
+      "abi_com_retreat": {
+        "Key": "Mouse5"
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "Gretchin spawned",
+      "what": "units",
+      "unit": "unit_ork_gretchin",
+      "min": 1,
+      "timeout": 40
+    },
+    {
+      "do": "waitUntil",
+      "label": "Mekboy spawned",
+      "what": "units",
+      "unit": "unit_ork_mekboy",
+      "min": 1,
+      "timeout": 10
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "cursor",
+      "label": "pointer on the Mekboy",
+      "world": [
+        135,
+        -60
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "press",
+      "keys": "Mouse4",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Mouse4 selects the repair-capable builder nearest the pointer (the Mekboy)",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "unit_ork_mekboy"
+      ],
+      "exclude": [
+        "unit_ork_gretchin",
+        "unit_ork_shootaboy"
+      ]
+    },
+    {
+      "do": "assert",
+      "label": "the Mouse4 idle-builder binding fired",
+      "what": "log",
+      "contains": "by distance from the cursor",
+      "since": "press",
+      "timeout": 3
+    },
+    {
+      "do": "assert",
+      "label": "the Retreat card button uses Mouse5",
+      "what": "card",
+      "contains": [
+        "Order_Slot_0 abi_com_retreat chord Mouse 5"
+      ]
+    },
+    {
+      "do": "assert",
+      "label": "the profile's Mouse 1-3 stance keys are refused",
+      "what": "log",
+      "contains": "can't be a hotkey (only Mouse 4 and 5)",
+      "since": "start",
+      "count": 3,
+      "timeout": 3
+    },
+    {
+      "do": "press",
+      "keys": "Mouse3",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "Mouse3 is not a stance key",
+      "what": "log",
+      "contains": "Stance key:",
+      "since": "press",
+      "absent": true,
+      "timeout": 1
+    },
+    {
+      "do": "pressAbility",
+      "pressAbility": "abi_com_retreat",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "Mouse5 fired the Retreat card ability",
+      "what": "log",
+      "contains": "Key Mouse 5 -> abi_com_retreat",
+      "since": "press",
+      "timeout": 3
+    },
+    {
+      "do": "waitUntil",
+      "label": "the squad retreated from the spot",
+      "what": "units",
+      "unit": "unit_ork_mekboy",
+      "equals": 0,
+      "timeout": 20
+    }
+  ],
+  "spot": [
+    130,
+    -60,
+    20
+  ]
+}

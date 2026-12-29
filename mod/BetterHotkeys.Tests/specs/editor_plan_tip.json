@@ -1,0 +1,23 @@
+{
+  "name": "editor_plan_tip",
+  "description": "The editor's planning tip (M1 plans - M2 removes - <buy key> buys) under a unit's wargear and under a building's research, whose plan tabs sit in the Research title bar; right-clicking a planned research takes it out of the plan.",
+  "order": 97,
+  "profile": {
+    "AutoCastByDefault": [],
+    "BuyUpgradePlan": "W"
+  },
+  "steps": [
+    { "do": "wait", "seconds": 3 },
+    { "do": "editor", "unit": "unit_spm_invictor_incendium_default", "tab": "units", "label": "Invictor card open" },
+    { "do": "assert", "what": "uiText", "contains": [ "M1 plans - M2 removes - W buys" ], "lacks": [ "Click a research" ], "label": "tip under the wargear" },
+    { "do": "screenshot", "name": "invictor_tip" },
+    { "do": "editor", "unit": "bdg_spm_production2_s1", "tab": "units", "label": "Armoury card open" },
+    { "do": "assert", "what": "uiText", "contains": [ "M1 plans - M2 removes - W buys", "Plan 1" ], "lacks": [ "Click a research" ], "label": "tip under the research" },
+    { "do": "editor", "unit": "bdg_spm_production2_s1", "tab": "units", "click": "Research|res:0", "label": "clicking the first research plans it" },
+    { "do": "assert", "what": "uiText", "contains": [ "#1" ], "label": "the research is planned (#1)" },
+    { "do": "screenshot", "name": "armoury_tip" },
+    { "do": "editor", "unit": "bdg_spm_production2_s1", "tab": "units", "click": "right|Research|res:0", "label": "right-clicking it" },
+    { "do": "assert", "what": "uiText", "lacks": [ "#1" ], "label": "the research is out of the plan (no #1)" },
+    { "do": "editor", "close": true }
+  ]
+}

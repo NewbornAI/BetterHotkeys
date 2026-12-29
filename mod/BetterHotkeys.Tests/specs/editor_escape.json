@@ -1,0 +1,16 @@
+{
+  "name": "editor_escape",
+  "description": "Escape closes the editor and stays with it: the game doesn't also open its pause menu, on that press or while the editor is open. The mod blocks the game's input maps while the editor is open, but not the UI map.",
+  "order": 98,
+  "profile": { "AutoCastByDefault": [] },
+  "steps": [
+    { "do": "wait", "seconds": 3 },
+    { "do": "assert", "label": "the game runs before the test", "what": "appState", "notEquals": "Paused" },
+    { "do": "editor", "tab": "global", "label": "editor open" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "press", "keys": "Escape", "after": 1.5 },
+    { "do": "assert", "label": "Escape closed the editor", "what": "log", "contains": "Editor closed.", "since": "press" },
+    { "do": "screenshot", "name": "after_escape" },
+    { "do": "assert", "label": "the game did not open its pause menu", "what": "appState", "notEquals": "Paused" }
+  ]
+}

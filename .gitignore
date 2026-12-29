@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+__pycache__/
+
+# Release zips (tools/package_release.sh)
+mod/BetterHotkeys/release/
+
+# Private working folder (its own local repo)
+research/
+
+# Owner-local instructions
+.agents/local.md
+
+# Editors and local tools
+.vs/
+.idea/
+*.user
+*.swp
+.DS_Store
+Thumbs.db

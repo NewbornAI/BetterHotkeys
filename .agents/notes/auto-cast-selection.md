@@ -1,0 +1,15 @@
+# Auto-cast defaults for unselected squads
+
+*Up to 1.0.0 auto-cast defaults wrote to the ability system directly; that desyncs multiplayer, so 1.0.1 sends the game's command.*
+
+**Superseded in 1.0.1.** The direct ToggleAutoExecute call described below changes only the local copy of the lockstep simulation. A 4-player match desynced at 21 min on 2026-12-19 after it had switched on the Chronomancer's Time Freeze. 1.0.1 queues the default and sends Battle.RequestToggleAutoAbility through PlayerCommands.AsSelected (select the squad, request, restore the selection), which answers the "only reaches selected squads" limit found below. The one-shot rule (AutoCastSeeded, AutoCastHandled) is unchanged. autocast_late, autocast_right_click and gretchin_autocast pass on the 1.0.1 path (2026-12-19): an unselected squad gets the default and the player's selection stays empty. The rest of this note is the 1.0.0 history.
+
+GameState.SetAutoCastDirect in [Plugin.cs](../../mod/BetterHotkeys/Plugin.cs) reads the owned squad's ability actor from BattleView.AbilitySystemActor and calls BattleView._abilitySystem.ToggleAutoExecute(type, actor.AbilityId, on, false). The generated interop exposes _abilitySystem as a public property even though the game signature has it private. This applies to the squad named, selected or not, and sets the game's own auto-cast state read by the unit card. GameState.AutoCastDefault decides which units and abilities get it; a failed attempt is retried.
+
+The setting is an initial state, not a standing rule. A successful application, and an ability that was already on when first seen, is recorded in AutoCastSeeded; later passes skip that entity and ability. This is what makes a manual off stick even when the toggle did not go through Battle.RequestToggleAutoAbility (the HUD right-click handler, AlternativeExecute, does not record it). AutoCastHandled still records explicit toggles. Verified in autocast_right_click: right-clicking the Mekboy's Repair turns it off and the default does not restore it.
+
+Verified in autocast_late: an unselected Mekboy gets Repair auto-cast, selection stays empty, and Alt+key turns it off for good. gretchin_autocast covers the pre-installed Ork Gretchin repair.
+
+Alternatives that did not work in game for an unselected squad: Battle.RequestToggleAutoAbility (only reaches selected squads), and the same ToggleAutoAbilityCommand sent directly through Battle._commandHandler.Request (the cast to ICommand succeeds and the local handler receives it, but the squad's actor stays off). The default is therefore local ability state, not a battle command; the mod's README says so. Manual HUD toggles still use the game's command.
+
+Nexus mod #23 Auto Cast by Default is the precedent: it sets every newly gained ability, with the player's off choices sticking, and configures AutoAbilities, AutoReinforce and ReinforceAbilities. Its page was Cloudflare-blocked to fetch and no local DLL or source was found; the implementation above is from the game's own API. The repair driver that makes a Gretchin actually repair is separate: [auto-repair.md](auto-repair.md).

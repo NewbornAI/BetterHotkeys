@@ -1,0 +1,96 @@
+{
+  "name": "auto_group_type",
+  "description": "Ctrl+Shift + group key remembers the selected unit type for that group: every Vanguard joins group 1, a produced one too. Shift + key appends a Datasmith and keeps the auto-add. Ctrl + another key takes the old Vanguards into group 2; new Vanguards still join group 1 only. Ctrl+Shift + 2 on the old Vanguards moves the type to group 2: every Vanguard (the ones in group 1 too) goes there and group 1 keeps the Datasmith. The setting is saved in profile.json, per faction: group 1 keeps the Necron Warriors set in another game, and creating group 2 anew (Ctrl + 2) ends its Adeptus Mechanicus auto-add but keeps its Space Marine Invictor.",
+  "order": 80,
+  "spot": [289, -156, 40],
+  "timeoutSeconds": 300,
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "removePlayerArmy": true,
+    "ignoreUpgradeResearch": true,
+    "spawns": [
+      { "unit": "unit_adm_skivanguard_radium_default", "slot": 1, "x": 289, "y": -156, "count": 2 },
+      { "unit": "unit_adm_datasmith_standard_default", "slot": 1, "x": 280, "y": -166 }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "ControlGroupMode": "One",
+    "AutoAddToGroupModifier": "Ctrl+Shift",
+    "AutoGroups": { "1": [ "unit_nec_warrior_gaussflayer_default" ], "2": [ "unit_spm_invictor_default" ] },
+    "Units": {
+      "bdg_adm_production1_s1": { "unit_adm_skivanguard_radium_default": { "Key": "Ctrl+F6" } }
+    }
+  },
+  "steps": [
+    { "do": "waitUntil", "label": "2 Vanguards", "what": "units", "unit": "unit_adm_skivanguard", "min": 2, "timeout": 40, "setup": true },
+    { "do": "waitUntil", "label": "Datasmith", "what": "units", "unit": "unit_adm_datasmith", "min": 1, "timeout": 10, "setup": true },
+    { "do": "spawnStructure", "label": "War Cohort altar", "structure": "bdg_adm_production1_s1", "at": [[305, -135]], "slot": 1, "setup": true },
+    { "do": "setResource", "type": "Requisition", "amount": 5000, "tolerance": 200 },
+    { "do": "setResource", "type": "Power", "amount": 5000, "tolerance": 200 },
+    { "do": "wait", "seconds": 1 },
+
+    { "do": "select", "unit": "unit_adm_skivanguard", "count": 1 },
+    { "do": "press", "keys": "Ctrl+Shift+Digit1", "after": 0.8 },
+    { "do": "assert", "label": "auto-add set for group 1", "what": "log", "contains": "Auto-add to group 1 (via" },
+    { "do": "assert", "label": "group 1 keeps the Necron Warriors (another faction)", "what": "log", "contains": "other factions kept: unit_nec_warrior_gaussflayer_default", "since": "press" },
+    { "do": "assert", "label": "saved in profile.json", "what": "file", "name": "profile.json", "contains": "unit_adm_skivanguard" },
+    { "do": "assert", "label": "the unit bar shows the 4 Vanguards in group 1", "what": "log", "contains": "Unit bar groups: 1=4", "since": "press" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "press", "keys": "Digit1", "after": 0.8 },
+    { "do": "assert", "label": "key 1 selects every Vanguard", "what": "selection", "allOwn": "unit_adm_skivanguard" },
+
+    { "do": "select", "unit": "unit_adm_datasmith", "count": 1 },
+    { "do": "press", "keys": "Shift+Digit1", "after": 0.8 },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "press", "keys": "Digit1", "after": 0.8 },
+    { "do": "assert", "label": "key 1: every Vanguard + Datasmith", "what": "selection", "allOwn": "unit_adm_skivanguard", "include": ["unit_adm_datasmith"] },
+    { "do": "assert", "label": "appending kept the auto-add", "what": "file", "name": "profile.json", "contains": "unit_adm_skivanguard" },
+
+    { "do": "snapshot", "name": "produce1" },
+    { "do": "select", "unit": "bdg_adm_production1", "type": "Structure", "count": 1, "anywhere": true },
+    { "do": "press", "keys": "Ctrl+F6", "after": 1.5 },
+    { "do": "assert", "label": "a Vanguard is queued at the altar", "what": "log", "contains": "-> unit_adm_skivanguard_radium_default (production) on bdg_adm_production1", "setup": true },
+    { "do": "waitUntil", "label": "the new Vanguard joined group 1", "what": "log", "contains": "joined group 1", "since": "produce1", "timeout": 120 },
+    { "do": "waitUntil", "label": "the unit bar shows the new Vanguard in group 1 (4 old + Datasmith + new)", "what": "log", "contains": "Unit bar groups: 1=6", "since": "produce1", "timeout": 5 },
+    { "do": "screenshot", "name": "unit_bar_group1" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "press", "keys": "Digit1", "after": 0.8 },
+    { "do": "assert", "label": "key 1: every Vanguard (the new one too) + Datasmith", "what": "selection", "allOwn": "unit_adm_skivanguard", "include": ["unit_adm_datasmith"] },
+
+    { "do": "select", "unit": "unit_adm_skivanguard", "count": -1, "anywhere": true },
+    { "do": "snapshot", "name": "oldVanguards" },
+    { "do": "assert", "label": "every Vanguard selected", "what": "selection", "allOwn": "unit_adm_skivanguard", "exclude": ["unit_adm_datasmith"] },
+    { "do": "press", "keys": "Ctrl+Digit2", "after": 0.8 },
+    { "do": "assert", "label": "group 2 = the old Vanguards", "what": "group", "group": 2, "sameAs": "oldVanguards" },
+
+    { "do": "snapshot", "name": "produce2" },
+    { "do": "select", "unit": "bdg_adm_production1", "type": "Structure", "count": 1, "anywhere": true },
+    { "do": "press", "keys": "Ctrl+F6", "after": 1.5 },
+    { "do": "waitUntil", "label": "the second new Vanguard joined group 1", "what": "log", "contains": "joined group 1", "since": "produce2", "timeout": 120 },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "press", "keys": "Digit1", "after": 0.8 },
+    { "do": "assert", "label": "key 1: only the new Vanguard + Datasmith", "what": "selection", "count": 2, "include": ["unit_adm_skivanguard", "unit_adm_datasmith"] },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "press", "keys": "Digit2", "after": 0.8 },
+    { "do": "assert", "label": "key 2: only the old Vanguards", "what": "selectionIs", "snapshot": "oldVanguards" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "press", "keys": "Ctrl+Shift+Digit2", "after": 0.8 },
+    { "do": "assert", "label": "the Vanguard type moved to group 2", "what": "log", "contains": "moved from group 1 to group 2" },
+    { "do": "snapshot", "name": "produce3" },
+    { "do": "select", "unit": "bdg_adm_production1", "type": "Structure", "count": 1, "anywhere": true },
+    { "do": "press", "keys": "Ctrl+F6", "after": 1.5 },
+    { "do": "waitUntil", "label": "the third new Vanguard joined group 2", "what": "log", "contains": "joined group 2", "since": "produce3", "timeout": 120 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "press", "keys": "Digit2", "after": 0.8 },
+    { "do": "assert", "label": "key 2: every Vanguard", "what": "selection", "allOwn": "unit_adm_skivanguard", "exclude": ["unit_adm_datasmith"] },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "press", "keys": "Digit1", "after": 0.8 },
+    { "do": "assert", "label": "key 1: only the Datasmith", "what": "selection", "count": 1, "include": ["unit_adm_datasmith"] },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "press", "keys": "Ctrl+Digit2", "after": 0.8 },
+    { "do": "assert", "label": "creating group 2 anew ends its auto-add, the Invictor (another faction) kept", "what": "log", "contains": "Auto-add to group 2: off (group created anew) (other factions kept: unit_spm_invictor_default)", "since": "press" },
+    { "do": "assert", "label": "the Necron Warriors are still remembered for group 1", "what": "file", "name": "profile.json", "contains": "unit_nec_warrior_gaussflayer_default" },
+    { "do": "screenshot", "name": "end" }
+  ]
+}

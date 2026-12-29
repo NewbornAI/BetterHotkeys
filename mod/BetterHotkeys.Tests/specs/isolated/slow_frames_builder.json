@@ -1,0 +1,25 @@
+{
+  "name": "slow_frames_builder",
+  "description": "The mod's per-frame work stays light (no 'Slow frame' warning, logged when the mod takes 12 ms or more in a frame) with a builder selected, then with its build menu open: 1.1-1.2 searched the whole scene every second while a build menu was open, a stutter every second.",
+  "order": 3,
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": [{ "unit": "unit_adm_datasmith_standard_default", "slot": 1, "x": 166, "y": 95 }]
+  },
+  "profile": { "AutoCastByDefault": [] },
+  "steps": [
+    { "do": "waitUntil", "label": "builder spawned", "what": "units", "unit": "unit_adm_datasmith", "min": 1, "timeout": 40, "setup": true },
+    { "do": "select", "unit": "unit_adm_datasmith", "count": 1, "anywhere": true },
+    { "do": "wait", "seconds": 3 },
+    { "do": "snapshot", "name": "selected" },
+    { "do": "wait", "seconds": 8 },
+    { "do": "assert", "label": "no slow frame with the builder selected", "what": "log", "since": "selected", "contains": "Slow frame", "absent": true },
+    { "do": "press", "keys": "B" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "snapshot", "name": "menu" },
+    { "do": "wait", "seconds": 8 },
+    { "do": "assert", "label": "no slow frame with the build menu open", "what": "log", "since": "menu", "contains": "Slow frame", "absent": true },
+    { "do": "press", "keys": "Escape" }
+  ]
+}

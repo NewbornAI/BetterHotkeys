@@ -1,0 +1,125 @@
+{
+  "name": "buildings_bar_hides",
+  "description": "The buildings bar goes with the game's HUD: it fades out in place when the pause menu (Escape) opens, is back when it closes, and hidden from the end of the match on.",
+  "order": 75,
+  "spot": [
+    145,
+    105,
+    30
+  ],
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": []
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "BuildingsBar": true
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "the bar shows the HQ",
+      "after": 0.1,
+      "contains": [
+        "bar: bdg_adm_hq",
+        "bars on screen: 1"
+      ]
+    },
+    {
+      "do": "barFade",
+      "label": "fades out in place",
+      "seconds": 1.2,
+      "keys": "Escape"
+    },
+    {
+      "do": "assert",
+      "label": "the pause menu is open",
+      "what": "appState",
+      "equals": "Paused"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "the bar is hidden",
+      "after": 0.1,
+      "contains": [
+        "bars on screen: 0"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "menu"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.2
+    },
+    {
+      "do": "assert",
+      "label": "back in the battle",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "the bar is back",
+      "after": 0.1,
+      "contains": [
+        "bar: bdg_adm_hq",
+        "bars on screen: 1"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "back"
+    },
+    {
+      "do": "surrender"
+    },
+    {
+      "do": "waitUntil",
+      "label": "the end sequence starts",
+      "what": "appState",
+      "equals": "IngameSequence",
+      "timeout": 10
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "hidden in the end sequence",
+      "after": 1,
+      "contains": [
+        "bars on screen: 0"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "end_sequence"
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "hidden on the result screen",
+      "after": 0.1,
+      "contains": [
+        "bars on screen: 0"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "result"
+    }
+  ]
+}

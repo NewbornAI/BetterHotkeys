@@ -1,0 +1,699 @@
+{
+  "name": "perf_profile",
+  "description": "Measurement, not a gate (run it explicitly: tools/run_tests.sh mod/BetterHotkeys.Tests/specs/perf/perf_profile.json): the mod's average and worst cost per frame (perf steps, HotkeyRunner.PerfReport) in common situations, with a full player profile (the owner's, 2026-12-21). Read the perf steps' messages. 2026-12-21 after the fixes: 0.07-0.13 ms/frame in every situation, 0.16 with Ctrl held; worst frame 9.7 ms on the Ctrl press.",
+  "order": 6,
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 166,
+        "y": 95
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastToggleModifier": "Alt",
+    "QueueModifier": "",
+    "AddToSelectionModifier": "",
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Slot_0": "A",
+      "InGameStructureCommands/Structure_Slot_1": "Z",
+      "InGameStructureCommands/Structure_Slot_3": "R",
+      "InGameStructureCommands/Structure_Slot_4": "T",
+      "InGameStructureCommands/Structure_Slot_5": "Q",
+      "InGameStructureCommands/Structure_Slot_6": "S",
+      "InGameStructureCommands/Structure_Slot_7": "D",
+      "InGameStructureCommands/Structure_Slot_8": "F",
+      "InGameStructureCommands/Structure_Slot_9": "G",
+      "Gameplay/SaveGame": "F8",
+      "InGameCommandsBuilding/Building_Slot_0": "A",
+      "InGameCommandsBuilding/Building_Slot_1": "Z",
+      "InGameCommandsBuilding/Building_Slot_2": "E",
+      "InGameCommandsBuilding/Building_Slot_3": "R",
+      "InGameCommandsBuilding/Building_Slot_4": "T",
+      "InGameCommandsBuilding/Building_Slot_5": "Q",
+      "InGameCommandsBuilding/Building_Slot_6": "S",
+      "InGameStructureCommands/Structure_Slot_2": "E",
+      "InGameStructureCommands/Structure_Order_Slot_1": "None",
+      "InGameStructureCommands/Structure_Order_Slot_0": "P",
+      "Gameplay/SelectProd1": "Digit6",
+      "Gameplay/SelectProd2": "Digit7",
+      "Gameplay/SelectProd3": "Digit8",
+      "Gameplay/SelectResearch": "Digit9",
+      "Gameplay/QuickSelectGroup6": "None",
+      "Gameplay/QuickSelectGroup7": "None",
+      "Gameplay/QuickSelectGroup8": "None",
+      "Gameplay/QuickSelectGroup9": "None",
+      "InGameReserveCommands/Reserve_Slot_0": "A",
+      "InGameReserveCommands/Reserve_Slot_1": "Z",
+      "InGameReserveCommands/Reserve_Slot_2": "E",
+      "InGameReserveCommands/Reserve_Slot_3": "R",
+      "InGameReserveCommands/Reserve_Slot_4": "T",
+      "InGameCommandsBuilding/Building_Slot_7": "D",
+      "InGameCommandsBuilding/Building_Slot_8": "F",
+      "InGameCommandsBuilding/Building_Slot_9": "G",
+      "InGameCommandsWargear/Wargear_Slot_0": "A",
+      "InGameCommandsWargear/Wargear_Slot_1": "Z",
+      "InGameCommandsWargear/Wargear_Slot_2": "E",
+      "InGameCommandsWargear/Wargear_Slot_3": "R",
+      "InGameCommandsWargear/Wargear_Slot_4": "T",
+      "InGameCommandsWargear/Wargear_Slot_5": "Q",
+      "InGameCommandsWargear/Wargear_Slot_6": "S",
+      "InGameCommandsWargear/Wargear_Slot_7": "D",
+      "InGameCommandsWargear/Wargear_Slot_8": "F",
+      "InGameCommandsWargear/Wargear_Slot_9": "G"
+    },
+    "SharedKeys": [],
+    "KeyboardLayout": "AZERTY",
+    "SelectIdleBuilders": "OEM1",
+    "IdleBuilderSelection": "One",
+    "IdleBuilderFilter": "Repairers",
+    "IdleBuilderAll": false,
+    "IdleBuilderAllBuilders": false,
+    "SelectAllArmy": "F6",
+    "QuickCast": true,
+    "QuickAttackMove": true,
+    "AbilityMulticast": "Closest",
+    "SingleCastRepeatSeconds": 0.35,
+    "ControlGroupMode": "One",
+    "RemoveFromGroupModifier": "",
+    "AutoAddToGroupModifier": "Ctrl+Shift",
+    "AutoGroups": {
+      "1": [
+        "unit_adm_skivanguard_radium_default",
+        "unit_nec_warrior_gaussflayer_default"
+      ],
+      "3": [
+        "unit_nec_scarabs_standard_default"
+      ]
+    },
+    "Buildings": {},
+    "DeployFirstReserve": "",
+    "StanceAggressive": "",
+    "StanceDefensive": "",
+    "StanceHold": "H",
+    "DeployReserveAtCursor": true,
+    "BoxSelectSkipsBuilders": true,
+    "BuyUpgradePlan": "W",
+    "UpgradePlans": {
+      "unit_adm_electropriest_gauntlets_default": [
+        "upg_adm_electropriest_moremodels",
+        "upg_adm_electropriest_moremodels2"
+      ],
+      "unit_adm_katabreach_torsioncannon-mild": [
+        "upg_adm_katabreach_torsioncannon"
+      ],
+      "unit_adm_skivanguard_radium_default": [
+        "upg_adm_skivanguard_plasmacaliv",
+        "upg_adm_skivanguard_plasmacaliv",
+        "upg_adm_skivanguard_plasmacaliv",
+        "upg_adm_skivanguard_moremodels",
+        "upg_adm_skivanguard_moremodels2"
+      ],
+      "unit_nec_warrior_gaussflayer_default": [
+        "upg_nec_warrior_moremodels2",
+        "upg_nec_warrior_moremodels",
+        "upg_nec_warrior_gaussreaper"
+      ],
+      "bdg_nec_hq_s2": [
+        "res_nec_hq_warrior_buff",
+        "res_nec_powermatrix_range"
+      ],
+      "bdg_nec_hq_s3": [
+        "res_nec_hq_warrior_buff",
+        "res_nec_powermatrix_range",
+        "res_nec_aoe_resistance"
+      ],
+      "bdg_nec_hq_s4": [
+        "res_nec_hq_warrior_buff",
+        "res_nec_powermatrix_range",
+        "res_nec_aoe_resistance",
+        "res_nec_hq_listeningpost_damage_1"
+      ],
+      "bdg_nec_restoration_s1": [
+        "res_nec_restoration_bonus",
+        "res_nec_restoration_veterancy"
+      ],
+      "unit_nec_immortal_gaussblaster_default": [
+        "upg_nec_immortal_moremodels",
+        "upg_nec_immortal_moremodels2"
+      ],
+      "unit_spm_invictor_incendium_default": [
+        "upg_spm_invictor_twinautocannon"
+      ],
+      "unit_adm_katabreach_hvyarcrifle_default": [
+        "upg_adm_katabreach_torsioncannon",
+        "upg_adm_katabreach_torsioncannon"
+      ],
+      "unit_adm_skimarshaluniq_default": [
+        "upg_adm_skimarshaluniq_aurabuff",
+        "upg_adm_skimarshaluniq_statboost_addcharges"
+      ],
+      "unit_nec_destroyerhvylok_exterm_default": [
+        "upg_nec_destroyerhvylok_gaussdestr"
+      ],
+      "unit_nec_lychguard_hyperphaseswd_default": [
+        "upg_nec_lychguard_moremodels",
+        "upg_nec_lychguard_moremodels2"
+      ],
+      "unit_nec_skorpekhlduniq_default": [
+        "upg_nec_skorpekhlduniq_spawn_skorpekh",
+        "upg_nec_skorpekhlduniq_emergencytp",
+        "upg_nec_skorpekhlduniq_weapon_biodamage"
+      ],
+      "bdg_nec_hq_s1": [
+        "res_nec_hq_warrior_buff",
+        "res_nec_powermatrix_range",
+        "res_nec_aoe_resistance",
+        "res_nec_hq_listeningpost_damage_1"
+      ],
+      "unit_adm_tchnoarchuniq_default": [
+        "upg_adm_tchnoarchuniq_selfrepair",
+        "upg_adm_tchnoarchuniq_repairarm",
+        "upg_adm_tchnoarchuniq_weapon_default",
+        "upg_adm_tchnoarchuniq_weapon_default",
+        "upg_adm_tchnoarchuniq_weapon_default",
+        "upg_adm_tchnoarchuniq_weapon_default"
+      ],
+      "unit_adm_sicarian_blades_default": [
+        "upg_adm_sicarian_moremodels",
+        "upg_adm_sicarian_moremodels2"
+      ],
+      "bdg_adm_production1_s1": [
+        "res_adm_hq_damage_skitarii",
+        "res_adm_production1_moremodels_upgrade1",
+        "res_adm_moremodels_sicarian_upgrade1",
+        "res_adm_garrisoned_buff",
+        "res_adm_production1_moremodels_upgrade2",
+        "res_adm_moremodels_sicarian_upgrade2",
+        "res_adm_production1_ironstrider_buff"
+      ],
+      "bdg_adm_hq_s1": [
+        "res_adm_datasmith_free_1",
+        "res_adm_noovision_range",
+        "res_adm_upkeep_decrease",
+        "res_adm_fortification_price_reduction",
+        "res_adm_selfrepair_basebuilding",
+        "res_adm_datasmith_free_2",
+        "res_adm_datasmith_free_3"
+      ],
+      "bdg_adm_production2_s1": [
+        "res_adm_hq_damage_cult",
+        "res_adm_production2_moremodels_upgrade1",
+        "res_adm_production2_electropriest_buff",
+        "res_adm_moremodels_electropriest_upgrade2",
+        "res_adm_production2_moremodels_upgrade2",
+        "res_adm_moremodels_kastelan_upgrade1",
+        "res_adm_moremodels_kastelan_upgrade2",
+        "res_adm_veterancy_production2"
+      ],
+      "bdg_adm_production3_s1": [
+        "res_adm_tank_damage",
+        "res_adm_selfrepair_vehicle"
+      ],
+      "bdg_adm_powernode_open_s1": [
+        "upg_nec_powergenerator1",
+        "upg_adm_powergenerator1",
+        "upg_adm_powergenerator2",
+        "upg_adm_powergenerator3"
+      ],
+      "unit_nec_destroyerskorpekh_blades_default": [
+        "upg_nec_destroyerskorpekh_hyperphasereap"
+      ],
+      "unit_nec_scarabs_standard_default": [
+        "upg_nec_scarabs_moremodels",
+        "upg_nec_scarabs_moremodels2"
+      ],
+      "bdg_nec_production2_s1": [
+        "res_nec_canoptek_toughness",
+        "res_nec_selfrepair_vehicle",
+        "res_nec_productionspeed_canoptek"
+      ],
+      "bdg_nec_powernode_edge_s1": [
+        "upg_nec_powergenerator1",
+        "upg_nec_powergenerator2",
+        "upg_nec_powergenerator3"
+      ],
+      "bdg_nec_production3_s1": [
+        "res_nec_selfrepair_destroyermelee",
+        "res_nec_productionspeed_destroyer"
+      ],
+      "unit_adm_kastelan_incencomb_default": [
+        "upg_adm_kastelan_moremodels",
+        "upg_adm_kastelan_moremodels2"
+      ],
+      "unit_spm_intercessor_boltrifle_default": [
+        "upg_spm_intercessor_auxgrenade",
+        "upg_spm_intercessorsgt_hmrplasma",
+        "upg_spm_intercessor_stalkerboltrifle"
+      ],
+      "bdg_spm_production2_s1": [
+        "res_spm_outrider_meleedamage_1",
+        "res_spm_vehicle_listeningpost_toughness_1"
+      ],
+      "bdg_spm_production1_s1": [
+        "res_spm_conquerspeed_1",
+        "res_spm_startingunits_armor_1",
+        "res_spm_vanguard_armor_1",
+        "res_spm_productionspeed_prod1"
+      ],
+      "unit_nec_chronomancuniq_default": [
+        "upg_nec_chronomancuniq_gateway",
+        "upg_nec_chronomancuniq_timefreeze_bubble",
+        "upg_nec_chronomancuniq_invaderbonus"
+      ]
+    },
+    "BuyUpgradePlan2": "C",
+    "BuyUpgradePlan3": "",
+    "UpgradePlans2": {
+      "unit_adm_katabreach_hvyarcrifle_default": [
+        "upg_adm_katabreach_torsioncannon",
+        "upg_adm_katabreach_torsioncannon",
+        "upg_adm_katabreach_moremodels",
+        "upg_adm_katabreach_moremodels2",
+        "upg_adm_katabreach_torsioncannon"
+      ]
+    },
+    "UpgradePlans3": {},
+    "GenericUnitLayout": {},
+    "AutoCastByDefault": [
+      "_reinforcement"
+    ],
+    "ReinforcementAutoCastOn": true,
+    "Abilities": {},
+    "Units": {
+      "unit_adm_datasmith_standard_default": {
+        "abi_adm_datasmith_repair": {
+          "Key": "G",
+          "AutoCastByDefault": true,
+          "QuickCast": true
+        },
+        "abi_adm_general_hero_reinforcement": {
+          "AutoCastByDefault": true
+        }
+      },
+      "bdg_nec_hq_s1": {
+        "abi_place_rally_point": {
+          "Key": "Y"
+        },
+        "unit_nec_skorpekhlduniq_default": {
+          "Key": "T"
+        },
+        "unit_nec_warrior_gaussflayer_default": {
+          "Key": "Z"
+        },
+        "unit_nec_immortal_gaussblaster_default": {
+          "Key": "E"
+        },
+        "unit_nec_scarabs_standard_default": {
+          "Key": "A"
+        },
+        "unit_nec_chronomancuniq_default": {
+          "Key": "T"
+        },
+        "unit_nec_deathmark_disintegrator_default": {
+          "Key": "R"
+        },
+        "unit_nec_tristalker_heatray_default": {
+          "Key": "Q"
+        }
+      },
+      "unit_adm_tchnoarchuniq_default": {
+        "abi_adm_tchnoarchuniq_repairarm": {
+          "Key": "A",
+          "AutoCastByDefault": true
+        }
+      },
+      "unit_nec_skorpekhlduniq_default": {
+        "abi_nec_skorpekhlduniq_spawn_skorpekh": {
+          "Key": "Q",
+          "AutoCastByDefault": true
+        }
+      },
+      "buildmenu:AdeptusMechanicus": {
+        "bdg_adm_production1_s1": {
+          "Key": "A"
+        },
+        "bdg_adm_production2_s1": {
+          "Key": "Z"
+        },
+        "bdg_adm_production3_s1": {
+          "Key": "E"
+        },
+        "bdg_adm_shieldsmall_s1": {
+          "Key": "Y"
+        },
+        "bdg_adm_shieldlarge_s1": {
+          "Key": "U"
+        },
+        "bdg_adm_pylon_s1": {
+          "Key": "R"
+        },
+        "bdg_adm_turretsmall_cognishvystubber_s1": {
+          "Key": "T"
+        },
+        "bdg_adm_production4_s1": {
+          "Key": "I"
+        },
+        "bdg_adm_hq_s1": {
+          "Key": "P"
+        }
+      },
+      "bdg_nec_turretsmall_heatcannon_s1": {
+        "abi_nec_turretsmall_teleport": {
+          "Key": "A"
+        }
+      },
+      "buildmenu:Ork": {
+        "bdg_ork_mekgun_megakannon_s1": {
+          "Key": "U"
+        },
+        "bdg_ork_banner_s1": {
+          "Key": "I"
+        },
+        "bdg_ork_squighut_s1": {
+          "Key": "O"
+        },
+        "bdg_ork_gorkanaut_s1": {
+          "Key": "P"
+        },
+        "bdg_ork_cover_s1": {
+          "Key": "K"
+        },
+        "bdg_ork_hq_s1": {
+          "Key": "L"
+        }
+      },
+      "unit_ork_gretchin_blasta_default": {
+        "abi_ork_gretchin_repair": {
+          "AutoCastByDefault": true
+        }
+      },
+      "unit_ork_mekboy_standard_default": {
+        "abi_ork_mekboy_repair": {
+          "AutoCastByDefault": true
+        }
+      },
+      "buildmenu:Necron": {
+        "bdg_nec_turretlarge_s1": {
+          "Key": "D"
+        },
+        "bdg_nec_turretsmall_heatcannon_s1": {
+          "Key": "F"
+        },
+        "bdg_nec_production1_s1": {
+          "Key": "A"
+        },
+        "bdg_nec_restoration_s1": {
+          "Key": "R"
+        },
+        "bdg_nec_hq_s1": {
+          "Key": "T"
+        },
+        "bdg_nec_production2_s1": {
+          "Key": "Z"
+        },
+        "bdg_nec_production3_s1": {
+          "Key": "E"
+        }
+      },
+      "unit_adm_knightcastellan_standard_default": {
+        "abi_adm_knightcastellan_plasmadecimator_supercharged_attack": {
+          "AutoCastByDefault": true
+        }
+      },
+      "bdg_adm_hq_s1": {
+        "unit_adm_datasmith_standard_default": {
+          "Key": "A"
+        },
+        "unit_adm_tchnoarchuniq_default": {
+          "Key": "Z"
+        },
+        "unit_adm_skimarshaluniq_default": {
+          "Key": "Z"
+        }
+      },
+      "bdg_nec_production2_s1": {
+        "unit_nec_spyder_claws_default": {
+          "Key": "Z"
+        },
+        "unit_nec_scarabs_standard_default": {
+          "Key": "A"
+        }
+      },
+      "bdg_nec_production3_s1": {
+        "unit_nec_destroyerhvylok_exterm_default": {
+          "Key": "Z"
+        }
+      },
+      "unit_adm_skimarshaluniq_default": {
+        "abi_adm_skimarshaluniq_statboost": {
+          "Key": "A"
+        }
+      },
+      "bdg_com_requisition_s1": {
+        "upg_adm_listeningpost": {
+          "Key": "W"
+        },
+        "upg_adm_listeningpost_upgrade1": {
+          "Key": "W"
+        },
+        "upg_adm_listeningpost_upgrade2": {
+          "Key": "W"
+        }
+      },
+      "buildmenu:SpaceMarine": {
+        "bdg_spm_production3_s1": {
+          "Key": "E"
+        },
+        "bdg_spm_production2_s1": {
+          "Key": "R"
+        },
+        "bdg_spm_researchcenter_s1": {
+          "Key": "T"
+        },
+        "bdg_spm_redeployment_s1": {
+          "Key": "Q"
+        },
+        "bdg_spm_turretsmall_base_s1": {
+          "Key": "S"
+        },
+        "bdg_spm_turretlarge_base_s1": {
+          "Key": "D"
+        }
+      },
+      "unit_spm_intercessor_boltrifle_default": {
+        "abi_spm_general_grenade_throw": {
+          "AutoCastByDefault": true,
+          "QuickCast": true
+        },
+        "abi_spm_general_unit_reinforcement": {
+          "AutoCastByDefault": true
+        }
+      },
+      "unit_spm_invictor_incendium_default": {
+        "abi_spm_invictor_fragstorm_attack": {
+          "AutoCastByDefault": true
+        }
+      },
+      "unit_spm_outrider_standard_default": {
+        "abi_spm_general_unit_reinforcement_slow": {
+          "AutoCastByDefault": true
+        }
+      },
+      "unit_nec_chronomancuniq_default": {
+        "abi_nec_chronomancuniq_timefreeze_single": {
+          "Key": "A"
+        },
+        "abi_nec_chronomancuniq_gateway": {
+          "Key": "Z"
+        },
+        "abi_nec_chronomancuniq_timefreeze_bubble": {
+          "Key": "E"
+        }
+      }
+    },
+    "SeveralGroups": false
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "builder spawned",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 40,
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "perf",
+      "label": "(load, discarded)"
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "perf",
+      "label": "(settle)"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "perf",
+      "label": "nothing selected"
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_skivanguard",
+      "count": 2,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "perf",
+      "label": "(settle)"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "perf",
+      "label": "two Vanguard squads"
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "perf",
+      "label": "(settle)"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "perf",
+      "label": "builder"
+    },
+    {
+      "do": "press",
+      "keys": "B"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "perf",
+      "label": "(settle)"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "perf",
+      "label": "builder, build menu open"
+    },
+    {
+      "do": "press",
+      "keys": "Escape"
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_hq",
+      "type": "Structure",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "perf",
+      "label": "(settle)"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "perf",
+      "label": "HQ"
+    },
+    {
+      "do": "select",
+      "unit": "unit_",
+      "count": -1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "perf",
+      "label": "(settle)"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "perf",
+      "label": "whole army"
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "perf",
+      "label": "(settle)"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "perf",
+      "label": "whole army, Ctrl held"
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftCtrl"
+    }
+  ]
+}

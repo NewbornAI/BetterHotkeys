@@ -1,0 +1,159 @@
+{
+  "name": "build_menu_key_context",
+  "description": "A build menu item's own key works only while the build menu is open: with a building or a unit selected it does nothing (Necron, whose menu opens with nothing selected).",
+  "order": 2,
+  "profile": {
+    "AutoCastByDefault": [],
+    "Units": {
+      "buildmenu:Necron": {
+        "bdg_nec_production1_s1": {
+          "Key": "Ctrl+F7"
+        }
+      }
+    }
+  },
+  "arena": {
+    "playerFaction": "Necron",
+    "enemyFaction": "AdeptusMechanicus"
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "setResource",
+      "type": "Dominion",
+      "amount": 2000,
+      "tolerance": 50
+    },
+    {
+      "do": "select",
+      "unit": "bdg_nec_hq",
+      "count": 1,
+      "anywhere": true,
+      "type": "Structure"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F7"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "assert",
+      "label": "HQ selected, menu never opened: the item's key does nothing",
+      "what": "log",
+      "since": "press",
+      "contains": "Key Ctrl+F7 -> bdg_nec_production1_s1 (build menu, Necron)",
+      "absent": true
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "press",
+      "keys": "B"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "select",
+      "unit": "bdg_nec_hq",
+      "count": 1,
+      "anywhere": true,
+      "type": "Structure"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "screenshot",
+      "name": "hq_selected"
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F7"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "screenshot",
+      "name": "after_key"
+    },
+    {
+      "do": "assert",
+      "label": "HQ selected after the menu was open: the item's key does nothing",
+      "what": "log",
+      "since": "press",
+      "contains": "Key Ctrl+F7 -> bdg_nec_production1_s1 (build menu, Necron)",
+      "absent": true
+    },
+    {
+      "do": "select",
+      "unit": "unit_nec_warrior",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F7"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "assert",
+      "label": "a unit selected: the item's key does nothing",
+      "what": "log",
+      "since": "press",
+      "contains": "Key Ctrl+F7 -> bdg_nec_production1_s1 (build menu, Necron)",
+      "absent": true
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "press",
+      "keys": "B"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F7"
+    },
+    {
+      "do": "assert",
+      "label": "the menu open: the item's key still works",
+      "what": "log",
+      "since": "press",
+      "contains": "Key Ctrl+F7 -> bdg_nec_production1_s1 (build menu, Necron)",
+      "timeout": 5
+    }
+  ]
+}

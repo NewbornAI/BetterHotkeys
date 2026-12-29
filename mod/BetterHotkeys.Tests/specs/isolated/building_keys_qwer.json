@@ -1,0 +1,133 @@
+{
+  "name": "building_keys_qwer",
+  "description": "Building production keys on Q W E R (GameActionKeys InGameStructureCommands/Structure_Slot_0-3, what the editor writes), keys the unit orders also use, with a rebind before them that adds a binding (Order_Slot_6 on a chord): in 1.1-1.2 that one threw 'Binding index N is out of range' and the building keys after it were never applied, their badges gone. The HQ is selected with Ctrl+F3: while Ctrl was down the modifier guard had the Q action off, and the card built then read slot 0 as unbound, hid its key and blocked Q. The HQ's card shows Q and W, and W produces a Datasmith.",
+  "order": 4,
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 166,
+        "y": 95
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "Buildings": {
+      "bdg_adm_hq": "Ctrl+F3"
+    },
+    "GameActionKeys": {
+      "InGameCommands/Order_Slot_6": "Ctrl+K",
+      "Gameplay/SaveGame": "F8",
+      "InGameStructureCommands/Structure_Slot_0": "Q",
+      "InGameStructureCommands/Structure_Slot_1": "W",
+      "InGameStructureCommands/Structure_Slot_2": "E",
+      "InGameStructureCommands/Structure_Slot_3": "R"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "builder spawned",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 40,
+      "setup": true
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F3",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "the HQ is selected",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "bdg_adm_hq"
+      ],
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "assert",
+      "label": "production slot 0 is on Q",
+      "what": "gameAction",
+      "action": "InGameStructureCommands/Structure_Slot_0",
+      "keys": [
+        "Q"
+      ],
+      "timeout": 3
+    },
+    {
+      "do": "assert",
+      "label": "production slot 3 is on R",
+      "what": "gameAction",
+      "action": "InGameStructureCommands/Structure_Slot_3",
+      "keys": [
+        "R"
+      ],
+      "timeout": 3
+    },
+    {
+      "do": "assert",
+      "label": "the HQ card's production slots keep Q and W, though the HQ was selected with Ctrl held (the modifier guard had Q's action off)",
+      "what": "card",
+      "contains": [
+        "production Structure_Slot_0 unit_adm_skimarshaluniq_default chord Q",
+        "production Structure_Slot_1 unit_adm_datasmith_standard_default chord W"
+      ],
+      "timeout": 3
+    },
+    {
+      "do": "screenshot",
+      "name": "hq_qwer"
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 2000,
+      "tolerance": 50
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 2000,
+      "tolerance": 50
+    },
+    {
+      "do": "press",
+      "keys": "W",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "W bought a Datasmith from the HQ",
+      "what": "resource",
+      "type": "Requisition",
+      "max": 1975
+    },
+    {
+      "do": "assert",
+      "label": "no rebinding error",
+      "what": "log",
+      "since": "start",
+      "contains": "out of range",
+      "absent": true
+    }
+  ]
+}

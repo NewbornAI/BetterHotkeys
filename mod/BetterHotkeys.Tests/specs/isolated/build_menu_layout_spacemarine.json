@@ -1,0 +1,95 @@
+{
+  "name": "build_menu_layout_spacemarine",
+  "description": "Regression, player SpaceMarine: the build menu the HUD draws (cards left to right, row by row, each with its slot key) is the editor's, cell by cell. The test opens the faction's build menu (B, nothing selected) and unfolds its panel; the mod compares the HUD's cards on screen with the editor's cells. Screenshots of both for review.",
+  "order": 2,
+  "arena": {
+    "playerFaction": "SpaceMarine",
+    "enemyFaction": "Necron"
+  },
+  "profile": {
+    "AutoCastByDefault": []
+  },
+  "steps": [
+    {
+      "do": "buildMenuLayoutCheck",
+      "on": true
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "press",
+      "keys": "B"
+    },
+    {
+      "do": "cursor",
+      "label": "click the Build Menu bar's unfold arrow (bottom right)",
+      "screen": [
+        0.987,
+        0.0204
+      ],
+      "click": true,
+      "after": 1.5
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "screenshot",
+      "name": "SpaceMarine_hud_build_menu"
+    },
+    {
+      "do": "assert",
+      "label": "the editor's cells are the HUD's: same structure, same place, same slot key",
+      "what": "log",
+      "since": "start",
+      "contains": "Editor build menu layout matches the HUD for faction:SpaceMarine",
+      "timeout": 5
+    },
+    {
+      "do": "assert",
+      "label": "no layout differs",
+      "what": "log",
+      "since": "start",
+      "contains": "build menu layout differs",
+      "absent": true
+    },
+    {
+      "do": "press",
+      "keys": "Escape"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "editor",
+      "unit": "buildmenu:SpaceMarine",
+      "tab": "units",
+      "label": "the editor's faction build menu is drawn",
+      "contains": [
+        "build cells: "
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "SpaceMarine_editor_build_menu"
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "name": "wargear_double_slot_plan",
+  "description": "Chronomancer in the editor: its Double slot (two card slots, same options) takes two different picks by click, not a third, and not the same one twice; the next slot still takes its own.",
+  "order": 97,
+  "profile": {
+    "AutoCastByDefault": [],
+    "UpgradePlans": {}
+  },
+  "steps": [
+    {
+      "do": "editor",
+      "unit": "unit_nec_chronomancuniq_default",
+      "tab": "units",
+      "label": "empty plan",
+      "contains": [
+        "plan []",
+        "slots shown 5 of 6"
+      ]
+    },
+    {
+      "do": "editor",
+      "unit": "unit_nec_chronomancuniq_default",
+      "tab": "units",
+      "click": "Option|opt:upg_nec_chronomancuniq_timefreeze_bubble",
+      "label": "first pick in the double slot",
+      "contains": [
+        "plan [upg_nec_chronomancuniq_timefreeze_bubble]"
+      ]
+    },
+    {
+      "do": "editor",
+      "unit": "unit_nec_chronomancuniq_default",
+      "tab": "units",
+      "click": "Option|opt:upg_nec_chronomancuniq_timefreeze_bubble",
+      "label": "the same pick again adds nothing",
+      "contains": [
+        "plan [upg_nec_chronomancuniq_timefreeze_bubble]"
+      ]
+    },
+    {
+      "do": "editor",
+      "unit": "unit_nec_chronomancuniq_default",
+      "tab": "units",
+      "click": "Option|opt:upg_nec_chronomancuniq_boost_cp",
+      "label": "second pick in the double slot",
+      "contains": [
+        "plan [upg_nec_chronomancuniq_timefreeze_bubble upg_nec_chronomancuniq_boost_cp]"
+      ]
+    },
+    {
+      "do": "editor",
+      "unit": "unit_nec_chronomancuniq_default",
+      "tab": "units",
+      "click": "Option|opt:upg_nec_chronomancuniq_emergencyholo",
+      "label": "a third pick in the double slot adds nothing",
+      "contains": [
+        "plan [upg_nec_chronomancuniq_timefreeze_bubble upg_nec_chronomancuniq_boost_cp]"
+      ]
+    },
+    {
+      "do": "editor",
+      "unit": "unit_nec_chronomancuniq_default",
+      "tab": "units",
+      "click": "Option|opt:upg_nec_chronomancuniq_attach_restorationbuff",
+      "label": "the next slot takes its own pick",
+      "contains": [
+        "plan [upg_nec_chronomancuniq_timefreeze_bubble upg_nec_chronomancuniq_boost_cp upg_nec_chronomancuniq_attach_restorationbuff]"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "chrono_double_slot"
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "name": "gallery_hint_languages",
+  "description": "The Ctrl hint on the gallery card with the game really in each of its 13 languages (its own fonts and texts), then in English again.",
+  "order": 2,
+  "spot": [
+    305,
+    -135,
+    40
+  ],
+  "arena": {
+    "playerFaction": "Necron",
+    "enemyFaction": "AdeptusMechanicus",
+    "spawns": []
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "BuildingSelection": "All",
+    "BuildingsBar": true
+  },
+  "steps": [
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_nec_restoration_s1",
+      "at": [
+        [
+          305,
+          -135
+        ],
+        [
+          285,
+          -135
+        ],
+        [
+          265,
+          -135
+        ]
+      ],
+      "slot": 1,
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "select",
+      "unit": "bdg_nec_restoration_s1",
+      "type": "Structure",
+      "count": 3,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "English",
+      "contains": [
+        "hint: Ctrl All galleries, room"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "en"
+    },
+    {
+      "do": "language",
+      "value": "zh-TW"
+    },
+    {
+      "do": "select",
+      "unit": "bdg_nec_restoration_s1",
+      "type": "Structure",
+      "count": 3,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "Traditional Chinese",
+      "contains": [
+        "hint: Ctrl 全部套用, room"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "zh"
+    },
+    {
+      "do": "language",
+      "value": "zh-CN",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "zh-CN",
+      "contains": [
+        "hint: Ctrl 全部应用, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "zh-CN"
+    },
+    {
+      "do": "language",
+      "value": "de-DE",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "de-DE",
+      "contains": [
+        "hint: Ctrl Alle, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "de-DE"
+    },
+    {
+      "do": "language",
+      "value": "fr-FR",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "fr-FR",
+      "contains": [
+        "hint: Ctrl Toutes, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "fr-FR"
+    },
+    {
+      "do": "language",
+      "value": "ru-RU",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "ru-RU",
+      "contains": [
+        "hint: Ctrl Все, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "ru-RU"
+    },
+    {
+      "do": "language",
+      "value": "es-ES",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "es-ES",
+      "contains": [
+        "hint: Ctrl Todas, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "es-ES"
+    },
+    {
+      "do": "language",
+      "value": "pt-BR",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "pt-BR",
+      "contains": [
+        "hint: Ctrl Todas, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "pt-BR"
+    },
+    {
+      "do": "language",
+      "value": "it-IT",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "it-IT",
+      "contains": [
+        "hint: Ctrl Tutte, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "it-IT"
+    },
+    {
+      "do": "language",
+      "value": "pl-PL",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "pl-PL",
+      "contains": [
+        "hint: Ctrl Wszystkie, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "pl-PL"
+    },
+    {
+      "do": "language",
+      "value": "tr-TR",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "tr-TR",
+      "contains": [
+        "hint: Ctrl Tümü, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "tr-TR"
+    },
+    {
+      "do": "language",
+      "value": "ja-JP",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "ja-JP",
+      "contains": [
+        "hint: Ctrl すべて, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "ja-JP"
+    },
+    {
+      "do": "language",
+      "value": "ko-KR",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "ko-KR",
+      "contains": [
+        "hint: Ctrl 모두, room"
+      ],
+      "after": 0.3
+    },
+    {
+      "do": "screenshot",
+      "name": "ko-KR"
+    },
+    {
+      "do": "language",
+      "value": "en-GB",
+      "after": 2.5
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "English again",
+      "contains": [
+        "hint: Ctrl All galleries, room"
+      ]
+    }
+  ]
+}

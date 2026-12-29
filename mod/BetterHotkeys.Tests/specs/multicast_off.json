@@ -1,0 +1,177 @@
+{
+  "name": "multicast_off",
+  "description": "Ability multicast is off unless the player turns it on, also with a 1.3 profile, which holds the old default (SeveralUnits: All), or a global All, which is per ability only: the mod leaves the ability command alone. What the game then does with several selected squads: both Technoarcheologists cast their skull.",
+  "order": 64,
+  "spot": [
+    166,
+    108,
+    5
+  ],
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_tchnoarchuniq_default",
+        "slot": 1,
+        "x": 165,
+        "y": 108
+      },
+      {
+        "unit": "unit_adm_tchnoarchuniq_default",
+        "slot": 1,
+        "x": 168,
+        "y": 108
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastToggleModifier": "Alt",
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": "",
+    "QuickCast": true,
+    "SingleCastRepeatSeconds": 0,
+    "SeveralUnits": "All",
+    "AbilityMulticast": "All"
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "two Technoarcheologists",
+      "what": "units",
+      "unit": "unit_adm_tchnoarchuniq",
+      "min": 2,
+      "timeout": 30
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_tchnoarchuniq",
+      "count": 2
+    },
+    {
+      "do": "snapshot",
+      "name": "both"
+    },
+    {
+      "do": "cursor",
+      "world": [
+        166,
+        100
+      ]
+    },
+    {
+      "do": "pressAbility",
+      "pressAbility": "abi_adm_tchnoarchuniq_infoslaveskull",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "the game: both cast",
+      "what": "abilityUsed",
+      "unit": "unit_adm_tchnoarchuniq",
+      "ability": "abi_adm_tchnoarchuniq_infoslaveskull",
+      "equals": 2,
+      "timeout": 3
+    },
+    {
+      "do": "assert",
+      "label": "the mod sends no cast of its own",
+      "what": "log",
+      "contains": "cast by #",
+      "absent": true,
+      "since": "start"
+    },
+    {
+      "do": "assert",
+      "label": "the mod leaves the command alone",
+      "what": "log",
+      "contains": "several-units mode",
+      "absent": true,
+      "since": "start"
+    },
+    {
+      "do": "assert",
+      "label": "both stay selected",
+      "what": "selectionIs",
+      "snapshot": "both"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "the editor, Global tab"
+    },
+    {
+      "do": "assert",
+      "label": "the setting is at the game default",
+      "what": "uiText",
+      "contains": [
+        "Game default"
+      ],
+      "lacks": [
+        "Closest unit (to the target)",
+        "All units"
+      ]
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Ability multicast",
+      "label": "one click"
+    },
+    {
+      "do": "assert",
+      "label": "closest unit, All units is not offered",
+      "what": "uiText",
+      "contains": [
+        "Closest unit (to the target)"
+      ],
+      "lacks": [
+        "All units"
+      ]
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Ability multicast",
+      "label": "another click"
+    },
+    {
+      "do": "assert",
+      "label": "back at the game default",
+      "what": "uiText",
+      "contains": [
+        "Game default"
+      ],
+      "lacks": [
+        "Closest unit (to the target)",
+        "All units"
+      ]
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "profile",
+      "set": {
+        "AbilityMulticast": "Off",
+        "SeveralUnits": "Closest"
+      },
+      "label": "a 1.3 profile set to Closest"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "the editor again"
+    },
+    {
+      "do": "assert",
+      "label": "an old Closest is kept",
+      "what": "uiText",
+      "contains": [
+        "Closest unit (to the target)"
+      ]
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ],
+  "ownMission": true
+}

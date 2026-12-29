@@ -1,0 +1,154 @@
+{
+  "name": "patches_missing",
+  "description": "Run with FAIL_PATCHES=Patch_AllHotkeyHandlers,Patch_SaveBindingOverrides,Patch_StanceModule: patches a game update broke. The mod still runs (editor, its own global keys), the game's card keys work, the mod's card keys and game key rebinds are off.",
+  "order": 1,
+  "ownMission": true,
+  "spot": [
+    147,
+    -213,
+    8
+  ],
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 147,
+        "y": -213
+      },
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 152,
+        "y": -213
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastToggleModifier": "Alt",
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": "Ctrl+F9",
+    "GameActionKeys": {
+      "Gameplay/QuickSelectGroup3": "Y"
+    },
+    "Abilities": {
+      "abi_adm_datasmith_repair": {
+        "Key": "Ctrl+F11"
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "a Vanguard squad",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30
+    },
+    {
+      "do": "waitUntil",
+      "label": "a Datasmith",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30
+    },
+    {
+      "do": "assert",
+      "label": "no game key is rebound: group 3 stays on 3",
+      "what": "gameAction",
+      "action": "Gameplay/QuickSelectGroup3",
+      "keys": [
+        "Digit3"
+      ],
+      "absent": [
+        "Y"
+      ],
+      "timeout": 3
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_skivanguard",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F9",
+      "after": 1.0
+    },
+    {
+      "do": "assert",
+      "label": "the mod's idle builder key works",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "unit_adm_datasmith"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Alt+Ctrl+F11",
+      "after": 1.0
+    },
+    {
+      "do": "assert",
+      "label": "the mod's card key is off",
+      "what": "autocast",
+      "ability": "repair",
+      "unchanged": true,
+      "timeout": 1
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "the editor opens"
+    },
+    {
+      "do": "assert",
+      "label": "the editor shows the multicast setting at the game default",
+      "what": "uiText",
+      "contains": [
+        "Ability multicast", "Game default"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "global_multicast_off"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_skivanguard",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 1.0
+    },
+    {
+      "do": "waitUntil",
+      "label": "the game's own retreat key works",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "equals": 0,
+      "timeout": 20
+    }
+  ]
+}

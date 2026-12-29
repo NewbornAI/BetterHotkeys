@@ -1,0 +1,141 @@
+{
+  "name": "group_modifiers",
+  "description": "The editor's control-group modifiers are the game's real ones. Create group = Gameplay/Control (either Ctrl): moved to Backquote, Backquote + 1 creates group 1 and Ctrl + 2 creates nothing. Add to group = Gameplay/Shift (either Shift): moved to Backslash, Backslash + 3 appends and Shift + 4 doesn't. The Controls menu's own 'Control' (Gameplay/LeftControl, left Ctrl only) creates no group, so it isn't listed. Groups 1-4 only: 5-9 are also the game's structure select keys.",
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 289,
+        "y": -156,
+        "count": 2
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "Gameplay/Control": "Backquote",
+      "Gameplay/Shift": "Backslash"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "two squads",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 2,
+      "timeout": 30
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "global tab"
+    },
+    {
+      "do": "screenshot",
+      "name": "group_modifiers"
+    },
+    {
+      "do": "assert",
+      "label": "the editor shows both modifiers, moved",
+      "what": "uiText",
+      "contains": [
+        "Create group",
+        "Add to group",
+        "Backquote",
+        "Backslash"
+      ]
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_skivanguard",
+      "count": 2
+    },
+    {
+      "do": "snapshot",
+      "name": "AB"
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_skivanguard",
+      "count": 1
+    },
+    {
+      "do": "snapshot",
+      "name": "A"
+    },
+    {
+      "do": "press",
+      "keys": "Backquote+Digit1",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Create group's new key + 1 creates group 1",
+      "what": "group",
+      "group": 1,
+      "sameAs": "A"
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+Digit2",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Ctrl + 2 no longer creates a group",
+      "what": "group",
+      "group": 2,
+      "count": 0
+    },
+    {
+      "do": "press",
+      "keys": "Backquote+Digit3",
+      "after": 0.8
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_skivanguard",
+      "skip": 1,
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Backslash+Digit3",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Add to group's new key + 3 appends",
+      "what": "group",
+      "group": 3,
+      "sameAs": "AB"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Shift+Digit4",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Shift + 4 no longer appends",
+      "what": "group",
+      "group": 4,
+      "count": 0
+    }
+  ]
+}

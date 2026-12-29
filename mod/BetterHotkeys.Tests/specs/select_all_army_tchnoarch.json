@@ -1,0 +1,30 @@
+{
+  "name": "select_all_army_tchnoarch",
+  "description": "The Technoarcheologist (AdMech hero) is army, not a builder: SelectAllArmy selects it and leaves the Datasmith out, and the idle-builder key set to every builder (construct-only included) picks the Datasmith, never the Technoarcheologist.",
+  "order": 64,
+  "spot": [ 154, 108, 15 ],
+  "arena": {
+    "spawns": [
+      { "unit": "unit_adm_tchnoarchuniq_default", "slot": 1, "x": 150, "y": 108 },
+      { "unit": "unit_adm_datasmith_standard_default", "slot": 1, "x": 158, "y": 108 }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectAllArmy": "Ctrl+F7",
+    "SelectIdleBuilders": "Ctrl+F6",
+    "IdleBuilderSelection": "All",
+    "IdleBuilderFilter": "Builders"
+  },
+  "steps": [
+    { "do": "waitUntil", "label": "a Technoarcheologist", "what": "units", "unit": "unit_adm_tchnoarchuniq", "min": 1, "timeout": 40 },
+    { "do": "waitUntil", "label": "a Datasmith", "what": "units", "unit": "unit_adm_datasmith", "min": 1, "timeout": 10 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "select", "unit": "unit_adm_datasmith", "count": 1 },
+    { "do": "press", "keys": "Ctrl+F7", "after": 1.0 },
+    { "do": "assert", "label": "Select all army: the Technoarcheologist is selected, no Datasmith", "what": "selection", "include": [ "unit_adm_tchnoarchuniq" ], "exclude": [ "unit_adm_datasmith" ] },
+    { "do": "assert", "label": "mod log line", "what": "log", "contains": "Select all army:", "since": "press" },
+    { "do": "press", "keys": "Ctrl+F6", "after": 1.0 },
+    { "do": "assert", "label": "every idle builder: the Datasmith, no Technoarcheologist", "what": "selection", "include": [ "unit_adm_datasmith" ], "exclude": [ "unit_adm_tchnoarchuniq" ] }
+  ]
+}

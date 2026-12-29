@@ -1,0 +1,150 @@
+{
+  "name": "locale_zh_hant",
+  "description": "With the game really in Traditional Chinese, every setting of the editor's Global tab is in Chinese: the mod's own texts and the terms it takes from the game. The editor has no language setting of its own.",
+  "order": 75,
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": ""
+  },
+  "steps": [
+    {
+      "do": "language",
+      "value": "zh-TW",
+      "after": 3
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "editor in Traditional Chinese"
+    },
+    {
+      "do": "assert",
+      "label": "the mod's own texts are translated",
+      "what": "uiText",
+      "contains": [
+        "全域",
+        "模組快速鍵",
+        "開啟此編輯器",
+        "預設快速施放",
+        "詳細記錄"
+      ]
+    },
+    {
+      "do": "assert",
+      "label": "no English mod text, no language setting, no wording of the mod's own where the game has one",
+      "what": "uiText",
+      "lacks": [
+        "Open this editor",
+        "unbound until you pick a key",
+        "選擇按鍵之前不綁定",
+        "Quick-cast by default",
+        "Editor language",
+        "編輯器語言",
+        "快捷鍵",
+        "裝備",
+        "Detailed log"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "locale_zh_hant_global"
+    },
+    {
+      "do": "assert",
+      "label": "every setting of the tab is translated",
+      "what": "uiText",
+      "contains": [
+        "建築按鍵選取",
+        "一次一個",
+        "建築列",
+        "能力多重施放",
+        "框選時排除建造者"
+      ],
+      "lacks": [
+        "Building keys select",
+        "One at a time",
+        "All, spread orders",
+        "Buildings bar",
+        "Ability multicast",
+        "Game default",
+        "Closest unit",
+        "Control groups:",
+        "One per unit",
+        "Several per unit",
+        "Deploy reserve",
+        "Box select",
+        "Idle builder",
+        "one per press",
+        "repair-capable",
+        "Keyboard layout",
+        "Auto-cast",
+        "Quick-cast",
+        "Buy upgrade plan",
+        "stance",
+        "Select all army",
+        "Remove from control group"
+      ]
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Building keys select"
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Ability multicast"
+    },
+    {
+      "do": "assert",
+      "label": "their other values too",
+      "what": "uiText",
+      "contains": [
+        "全部，並分配指令"
+      ],
+      "lacks": [
+        "Building keys select",
+        "One at a time",
+        "All, spread orders",
+        "Buildings bar",
+        "Ability multicast",
+        "Game default",
+        "Closest unit",
+        "Control groups:",
+        "One per unit",
+        "Several per unit",
+        "Deploy reserve",
+        "Box select",
+        "Idle builder",
+        "one per press",
+        "repair-capable",
+        "Keyboard layout",
+        "Auto-cast",
+        "Quick-cast",
+        "Buy upgrade plan",
+        "stance",
+        "Select all army",
+        "Remove from control group"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "locale_zh_hant_other_values"
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Building keys select"
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Ability multicast"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "language",
+      "value": "en-GB",
+      "after": 3
+    }
+  ]
+}

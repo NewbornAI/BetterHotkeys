@@ -1,0 +1,54 @@
+{
+  "name": "log_false_warnings",
+  "description": "Player report of 2026-12-25 (1.3): warnings about things that are fine. An upgrade or a weapon on Alt + a key has no auto-cast, so nothing to say about the auto-cast toggle modifier; an ability that has one is still reported. A building under construction shows Cancel: that isn't its card, so it isn't compared with the editor's nor saved in cards.json; the finished building is. The game's actions, not enabled yet in the menus, are not reported missing; a name no action has is, once. A game action set to no key logs nothing when a modifier goes down. The unit catalog is read in the menus, once the game's texts are loaded.",
+  "order": 60,
+  "spot": [159, 105, 25],
+  "arena": {
+    "ignoreUpgradeResearch": true,
+    "spawns": [
+      { "unit": "unit_adm_datasmith_standard_default", "slot": 1, "x": 157, "y": 105 },
+      { "unit": "unit_adm_skivanguard_radium_default", "slot": 1, "x": 163, "y": 105 }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "AutoCastToggleModifier": "Alt",
+    "Abilities": { "abi_adm_datasmith_repair": { "Key": "Alt+F11" } },
+    "GameActionKeys": {
+      "InGameCommandsWargear/Wargear_Slot_0": "Alt+E",
+      "InGameCommandsWargear/Wargear_Slot_1": "Alt+R",
+      "InGameCommandsWargear/Wargear_Attach_Slot_6": "Ctrl+F7",
+      "InGameStructureCommands/Structure_Skill_1": "F7",
+      "UI/DeployReserve": "F8",
+      "Camera/Reset": "F9",
+      "Gameplay/QuickSelectGroup9": "None",
+      "Gameplay/NoSuchAction": "F10"
+    }
+  },
+  "steps": [
+    { "do": "waitUntil", "label": "both units", "what": "units", "unit": "unit_adm_skivanguard", "min": 1, "timeout": 30, "setup": true },
+    { "do": "select", "unit": "unit_adm_skivanguard", "count": 1 },
+    { "do": "press", "keys": "U", "after": 1.5 },
+    { "do": "assert", "label": "the open wargear menu has a button on Alt+E", "what": "card", "contains": ["Wargear_Slot_0", "Alt+E"], "timeout": 3 },
+    { "do": "assert", "label": "no auto-cast warning for upgrades", "what": "log", "since": "start", "contains": "includes the auto-cast toggle modifier", "absent": true, "timeout": 1 },
+    { "do": "press", "keys": "U", "after": 1 },
+    { "do": "select", "unit": "unit_adm_datasmith", "count": 1 },
+    { "do": "assert", "label": "Repair, which auto-casts, is still reported", "what": "log", "since": "start", "contains": "abi_adm_datasmith_repair uses Alt+F11, which includes the auto-cast toggle modifier", "timeout": 4 },
+    { "do": "spawnStructure", "structure": "bdg_adm_production1_s1", "at": [[159, 90]], "phase": "ConstructionSite" },
+    { "do": "select", "unit": "bdg_adm_production1_s1", "count": 1, "anywhere": true, "type": "Structure" },
+    { "do": "assert", "label": "under construction: Cancel on the card", "what": "card", "contains": ["abi_cancel"], "timeout": 4, "setup": true },
+    { "do": "screenshot", "name": "construction" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "assert", "label": "not compared with the editor's card", "what": "log", "since": "start", "contains": "Editor card differs", "absent": true, "timeout": 1 },
+    { "do": "assert", "label": "not saved as its card", "what": "log", "since": "start", "contains": "added bdg_adm_production1_s1", "absent": true, "timeout": 1 },
+    { "do": "spawnStructure", "structure": "bdg_adm_production1_s1", "at": [[190, 90]] },
+    { "do": "select", "unit": "bdg_adm_production1_s1", "count": 1, "skip": 1, "anywhere": true, "type": "Structure" },
+    { "do": "assert", "label": "the finished one is compared, and matches", "what": "log", "since": "start", "contains": "Editor card matches the game's HUD for bdg_adm_production1_s1", "timeout": 5 },
+    { "do": "assert", "label": "the name no action has is reported", "what": "log", "since": "start", "contains": "no game action named 'Gameplay/NoSuchAction' (", "timeout": 8 },
+    { "do": "assert", "label": "never one the game has", "what": "log", "since": "launch", "contains": "no game action named 'I", "absent": true, "timeout": 1 },
+    { "do": "press", "keys": "Ctrl+F2", "after": 0.5 },
+    { "do": "assert", "label": "a game action without a key isn't an unknown key when Ctrl goes down", "what": "log", "since": "start", "contains": "Unknown key in 'None'", "absent": true, "timeout": 1 },
+    { "do": "assert", "label": "the catalog, read in the menus, has the game's names", "what": "log", "since": "launch", "contains": "_name' = (none)", "absent": true, "timeout": 1 },
+    { "do": "assert", "label": "it was ready before the battle", "what": "log", "since": "launch", "contains": "Unit catalog: ready before the battle", "timeout": 1 }
+  ]
+}

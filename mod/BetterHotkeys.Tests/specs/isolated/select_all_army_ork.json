@@ -1,0 +1,25 @@
+{
+  "name": "select_all_army_ork",
+  "description": "Orks: the SelectAllArmy key selects the Shootaboy (Ork infantry can construct, but it is army) and leaves out the workers, the Gretchin and the Mekboy (builders that repair).",
+  "order": 74,
+  "arena": {
+    "playerFaction": "Ork",
+    "spawns": [
+      { "unit": "unit_ork_gretchin_blasta_default", "slot": 1, "x": -90, "y": -86 },
+      { "unit": "unit_ork_mekboy_standard_default", "slot": 1, "x": -75, "y": -86 },
+      { "unit": "unit_ork_shootaboy_shoota_default", "slot": 1, "x": -65, "y": -86 }
+    ]
+  },
+  "profile": { "AutoCastByDefault": [], "SelectAllArmy": "Ctrl+F7" },
+  "steps": [
+    { "do": "waitUntil", "label": "Gretchin spawned", "what": "units", "unit": "unit_ork_gretchin", "min": 1, "timeout": 40 },
+    { "do": "waitUntil", "label": "Mekboy spawned", "what": "units", "unit": "unit_ork_mekboy", "min": 1, "timeout": 10 },
+    { "do": "waitUntil", "label": "Shootaboy spawned", "what": "units", "unit": "unit_ork_shootaboy", "min": 1, "timeout": 10 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "select", "unit": "unit_ork_gretchin", "count": 1 },
+    { "do": "press", "keys": "Ctrl+F7", "after": 1.0 },
+    { "do": "assert", "label": "the Shootaboy is selected, no Gretchin or Mekboy", "what": "selection", "include": [ "unit_ork_shootaboy" ], "exclude": [ "unit_ork_gretchin", "unit_ork_mekboy" ] },
+    { "do": "assert", "label": "mod log line", "what": "log", "contains": "Select all army:", "since": "press" }
+  ],
+  "spot": [ -78, -86, 15 ]
+}

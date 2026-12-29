@@ -1,0 +1,32 @@
+{
+  "name": "defaults_off",
+  "description": "With the mod's defaults (no profile), Auto-cast reinforcement at spawn is off in the Global tab (the screenshot also shows the closest-idle-builder key and the auto-cast toggle and auto-add modifiers unbound).",
+  "order": 99,
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "Global tab open"
+    },
+    {
+      "do": "assert",
+      "what": "uiText",
+      "label": "the reinforcement auto-cast setting is in the Global tab (off by default: see the screenshot)",
+      "contains": [
+        "Auto-cast reinforcement at spawn"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "global_defaults"
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ]
+}

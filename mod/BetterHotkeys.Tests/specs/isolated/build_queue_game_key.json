@@ -1,0 +1,117 @@
+{
+  "name": "build_queue_game_key",
+  "description": "Base game reference: with Shift held, the game's own build menu slot key (Pylon, Building_Slot_4 on K) and two clicks place two Pylons: Shift queues construction.",
+  "order": 5,
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 166,
+        "y": 95
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": []
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "builder spawned",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 40,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 3000,
+      "tolerance": 50
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 3000,
+      "tolerance": 50
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "press",
+      "keys": "B"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftShift"
+    },
+    {
+      "do": "press",
+      "keys": "K",
+      "after": 1
+    },
+    {
+      "do": "screenshot",
+      "name": "placing"
+    },
+    {
+      "do": "cursor",
+      "click": true,
+      "after": 1,
+      "screen": [
+        0.34,
+        0.4
+      ]
+    },
+    {
+      "do": "cursor",
+      "click": true,
+      "after": 1,
+      "screen": [
+        0.3,
+        0.27
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "after_two_clicks"
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftShift"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "screenshot",
+      "name": "queued"
+    },
+    {
+      "do": "assert",
+      "label": "two Pylons placed with Shift (game key)",
+      "what": "units",
+      "structures": true,
+      "unit": "bdg_adm_pylon",
+      "min": 2,
+      "timeout": 10
+    }
+  ]
+}

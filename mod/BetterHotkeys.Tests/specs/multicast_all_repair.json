@@ -1,0 +1,103 @@
+{
+  "name": "multicast_all_repair",
+  "description": "The same with multicast on All units for the repair ability: both Datasmiths repair.",
+  "order": 65,
+  "ownMission": true,
+  "spot": [
+    159,
+    105,
+    25
+  ],
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 157,
+        "y": 105
+      },
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 161,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": "",
+    "QuickCast": true,
+    "Abilities": {
+      "abi_adm_datasmith_repair": {
+        "SeveralUnits": "All"
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "two Datasmiths",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 2,
+      "timeout": 30
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_production1_s1",
+      "at": [
+        [
+          159,
+          90
+        ]
+      ]
+    },
+    {
+      "do": "setHealth",
+      "unit": "bdg_adm_production1_s1",
+      "percent": 30
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 2
+    },
+    {
+      "do": "snapshot",
+      "name": "both"
+    },
+    {
+      "do": "cursor",
+      "world": [
+        159,
+        90
+      ],
+      "label": "on the damaged building"
+    },
+    {
+      "do": "pressAbility",
+      "pressAbility": "abi_adm_datasmith_repair",
+      "after": 2.0
+    },
+    {
+      "do": "assert",
+      "label": "both repair",
+      "what": "abilityUsed",
+      "unit": "unit_adm_datasmith",
+      "ability": "abi_adm_datasmith_repair",
+      "equals": 2,
+      "timeout": 3
+    },
+    {
+      "do": "screenshot",
+      "name": "repair"
+    },
+    {
+      "do": "assert",
+      "label": "both stay selected",
+      "what": "selectionIs",
+      "snapshot": "both"
+    }
+  ]
+}

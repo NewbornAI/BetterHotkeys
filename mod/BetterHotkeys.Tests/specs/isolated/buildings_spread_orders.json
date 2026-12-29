@@ -1,0 +1,227 @@
+{
+  "name": "buildings_spread_orders",
+  "description": "Building key with BuildingSelection All: selects every building of the group, also when one of them was selected; pressed again, all stay selected and the main one changes; production orders are spread over the selected ones; the rally point goes to all.",
+  "order": 1,
+  "spot": [
+    305,
+    -135,
+    40
+  ],
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": []
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "BuildingSelection": "All",
+    "BuildingsBar": true
+  },
+  "steps": [
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_production1_s1",
+      "at": [
+        [
+          305,
+          -135
+        ],
+        [
+          285,
+          -135
+        ],
+        [
+          265,
+          -135
+        ]
+      ],
+      "slot": 1,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 9000,
+      "tolerance": 200
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 9000,
+      "tolerance": 200
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "press",
+      "keys": "Digit7",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "the building key selects all three",
+      "selected": 3
+    },
+    {
+      "do": "screenshot",
+      "name": "all"
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 0.12
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 0.12
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 1.0
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "three fast orders: one each",
+      "queues": "1,1,1"
+    },
+    {
+      "do": "press",
+      "keys": "Tab",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "G",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "the fourth after Tab",
+      "queues": "2,1,1",
+      "selected": 3
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "six orders: two each",
+      "queues": "2,2,2"
+    },
+    {
+      "do": "screenshot",
+      "name": "spread"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "rally": [
+        320,
+        -147
+      ],
+      "contains": [
+        "rally (320, -147)"
+      ]
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "note the main altar",
+      "selected": 3
+    },
+    {
+      "do": "press",
+      "keys": "Digit7",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "again: all still selected, another card",
+      "selected": 3,
+      "mainChanged": true
+    },
+    {
+      "do": "press",
+      "keys": "Digit7",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "and again",
+      "selected": 3,
+      "mainChanged": true
+    },
+    {
+      "do": "press",
+      "keys": "Digit7",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "and again (3)",
+      "selected": 3,
+      "mainChanged": true
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_production1_s1",
+      "type": "Structure",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "press",
+      "keys": "Digit7",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "one altar selected by hand, then the key: all three",
+      "selected": 3
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 0.12
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 0.12
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 0.12
+    },
+    {
+      "do": "press",
+      "keys": "F",
+      "after": 1.2
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "more"
+    }
+  ]
+}

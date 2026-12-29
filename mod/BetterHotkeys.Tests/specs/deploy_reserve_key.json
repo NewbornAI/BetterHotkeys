@@ -1,0 +1,47 @@
+{
+  "name": "deploy_reserve_key",
+  "description": "Deploy first reserve: the key reaches the mod's handler. The default arena (Adeptus Mechanicus) has no reserve, so this spec checks the key path only; deployment was tested by hand in skirmish (Space Marines, Necrons).",
+  "order": 65,
+  "spot": [
+    145,
+    105,
+    3
+  ],
+  "arena": {
+    "spawns": []
+  },
+  "profile": {
+    "AutoCastToggleModifier": "Alt",
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": "",
+    "DeployFirstReserve": "Ctrl+F2"
+  },
+  "steps": [
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F2",
+      "after": 1.0
+    },
+    {
+      "do": "assert",
+      "label": "the key reached the handler",
+      "what": "log",
+      "contains": "Deploy first reserve:"
+    },
+    {
+      "do": "assert",
+      "label": "nothing else happened to the selection",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "unit_adm_datasmith"
+      ]
+    }
+  ]
+}

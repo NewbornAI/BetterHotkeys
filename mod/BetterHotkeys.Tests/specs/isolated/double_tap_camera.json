@@ -1,0 +1,192 @@
+{
+  "name": "double_tap_camera",
+  "description": "A quick double tap on the closest idle builder key moves the camera to the builder the first tap selected, instead of taking the next one; a slower press still takes the next one. The same on a building key that selects all of them: the camera goes to the main one and all stay selected.",
+  "order": 74,
+  "spot": [
+    -69,
+    -86,
+    30
+  ],
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 166,
+        "y": 95
+      },
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 181,
+        "y": 95
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": "Backquote",
+    "BuildingSelection": "All"
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_production1_s1",
+      "at": [
+        [
+          305,
+          -135
+        ],
+        [
+          285,
+          -135
+        ],
+        [
+          265,
+          -135
+        ]
+      ],
+      "slot": 1,
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "cursor",
+      "label": "camera away",
+      "world": [
+        -69,
+        -86
+      ],
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "one press: a builder",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "unit_adm_datasmith"
+      ]
+    },
+    {
+      "do": "assert",
+      "label": "one press leaves the camera alone",
+      "what": "camera",
+      "centered": false,
+      "timeout": 3
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "a slower press: the next builder",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "unit_adm_datasmith"
+      ],
+      "main": "changed"
+    },
+    {
+      "do": "assert",
+      "label": "the camera still away",
+      "what": "camera",
+      "centered": false,
+      "timeout": 3
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "repeat": 2,
+      "interval": 0.05,
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "double tap: one builder",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "unit_adm_datasmith"
+      ]
+    },
+    {
+      "do": "assert",
+      "label": "the camera is on it",
+      "what": "camera",
+      "centered": true,
+      "timeout": 3
+    },
+    {
+      "do": "assert",
+      "label": "one builder taken, then the camera",
+      "what": "log",
+      "contains": "Camera: moved to",
+      "since": "press"
+    },
+    {
+      "do": "cursor",
+      "label": "camera away again",
+      "world": [
+        -69,
+        -86
+      ],
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Digit7",
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "the key selects all three",
+      "selected": 3
+    },
+    {
+      "do": "assert",
+      "label": "the camera is away",
+      "what": "camera",
+      "centered": false,
+      "timeout": 3
+    },
+    {
+      "do": "press",
+      "keys": "Digit7",
+      "repeat": 2,
+      "interval": 0.05,
+      "after": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_production1_s1",
+      "label": "double tap: all three still selected",
+      "selected": 3
+    },
+    {
+      "do": "assert",
+      "label": "the camera is on the main one",
+      "what": "camera",
+      "centered": true,
+      "timeout": 3
+    }
+  ]
+}

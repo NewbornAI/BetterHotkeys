@@ -1,0 +1,30 @@
+{
+  "name": "auto_group_new_game",
+  "description": "An auto-add group saved in the profile (as auto_group_type leaves it) fills itself in a new battle: key 1 selects every Vanguard without any group key pressed first. Run it alone (its own mission).",
+  "order": 81,
+  "spot": [289, -156, 40],
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "removePlayerArmy": true,
+    "spawns": [
+      { "unit": "unit_adm_skivanguard_radium_default", "slot": 1, "x": 289, "y": -156, "count": 2 },
+      { "unit": "unit_adm_datasmith_standard_default", "slot": 1, "x": 280, "y": -166 }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "AutoAddToGroupModifier": "Ctrl+Shift",
+    "AutoGroups": { "1": ["unit_adm_skivanguard_radium_default"] }
+  },
+  "steps": [
+    { "do": "waitUntil", "label": "2 Vanguards", "what": "units", "unit": "unit_adm_skivanguard", "min": 2, "timeout": 40, "setup": true },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "select", "unit": "unit_adm_datasmith", "count": 1 },
+    { "do": "press", "keys": "Digit1", "after": 0.8 },
+    { "do": "assert", "label": "key 1 selects every Vanguard, nothing else", "what": "selection", "allOwn": "unit_adm_skivanguard", "exclude": ["unit_adm_datasmith"] },
+    { "do": "editor", "tab": "global" },
+    { "do": "assert", "label": "the editor shows the auto-add modifier", "what": "uiText", "contains": ["Auto-add unit type to control group", "Ctrl+Shift"] },
+    { "do": "screenshot", "name": "global" },
+    { "do": "editor", "close": true }
+  ]
+}

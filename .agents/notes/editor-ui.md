@@ -1,0 +1,7 @@
+# Editor UI from the game's own assets
+
+*The editor takes its frames, palette and fonts from the game's loaded UI, not from shipped art.*
+
+The window and capture popup use the game's tiled `MAINMENU_BACKGROUND_atlas` (falling back to `MAINMENU_BACKGROUND`), `MAINMENU_CLICKABLE_BOX_atlas` for the outer frame, `MAINMENU_GENERIC_BOX_atlas` over subtly darkened recessed panels, and `MAINMENU_CHOOSE_HEADER_BG` for the title plate. Buttons, tabs and customized keycaps share `MAINMENU_BUTTON_BG_FRAME_atlas`, with active/customized states using a muted antique-bronze fill (`#332A18`), gently gilded steel frame tint and a 1 px antique-gold hairline (matching the HUD's selected stance button). Selected list rows use a warm bronze fill, 1 px gold hairline and 3 px left gold bar. The body font is `Saira-Regular SDF`, the title and tabs `Grenze-SemiBold SDF`. The HUD card keeps its own `SM_HUD_*` and `BUTTON_*` sprites.
+
+All of these are resolved by name through the game's loaded `SpriteAtlas`; no game image is in the plugin source or release zip. A sprite that fails to resolve leaves the flat fill, so the editor still works. Older screenshots (before 1.4) are under `docs/ui-assets/`. `editor_look` and `inspector_layout` cover the pages and the capture popup.

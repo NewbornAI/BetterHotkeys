@@ -1,0 +1,164 @@
+{
+  "name": "chat_typing",
+  "description": "Typing in the chat: the mod's keys are text while the chat box is selected. Before, they fired, and a HUD button pressed by the mod (a build menu item's own key here) took the focus from the chat box, which closed it. The harness switches the chat on in the skirmish (chat step). Injected keys carry no text: the box and its input layers are checked, not the letters.",
+  "order": 6,
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 166,
+        "y": 95
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "StanceHold": "H",
+    "SelectAllArmy": "Ctrl+F6",
+    "Units": {
+      "buildmenu:AdeptusMechanicus": {
+        "bdg_adm_pylon_s1": {
+          "Key": "F7"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "builder spawned",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 40,
+      "setup": true
+    },
+    {
+      "do": "chat"
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "press",
+      "keys": "Enter",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "Enter opens the chat box",
+      "what": "chat",
+      "contains": [
+        "box selected",
+        "layer on"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "a build menu item's mod key leaves the chat box selected",
+      "what": "chat",
+      "contains": [
+        "box selected",
+        "layer on"
+      ]
+    },
+    {
+      "do": "assert",
+      "label": "no build menu item was started",
+      "what": "log",
+      "contains": "(build menu,",
+      "absent": true
+    },
+    {
+      "do": "press",
+      "keys": "H",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "the stance key does nothing while typing",
+      "what": "log",
+      "contains": "Stance key",
+      "absent": true
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F6",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "the select-army chord does nothing while typing",
+      "what": "log",
+      "contains": "Select all army",
+      "absent": true
+    },
+    {
+      "do": "assert",
+      "label": "the modifier guard stays off while typing",
+      "what": "log",
+      "contains": "Modifier guard",
+      "absent": true
+    },
+    {
+      "do": "assert",
+      "label": "the chat box is still selected",
+      "what": "chat",
+      "contains": [
+        "box selected",
+        "layer on"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "Escape leaves the chat box",
+      "what": "chat",
+      "contains": [
+        "box not selected",
+        "layer off"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "H",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "the stance key works again",
+      "what": "log",
+      "contains": "Stance key: Stationary"
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "the build menu item's key works again",
+      "what": "log",
+      "contains": "(build menu,"
+    }
+  ]
+}

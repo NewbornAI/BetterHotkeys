@@ -1,0 +1,112 @@
+{
+  "name": "editor_capture_submit_key",
+  "description": "Enter or Space that finishes a capture opened by clicking a key box doesn't also press that box again and reopen the capture (variant port).",
+  "order": 82,
+  "arena": {
+    "playerFaction": "Ork",
+    "spawns": [
+      {
+        "unit": "unit_ork_gretchin_blasta_default",
+        "slot": 1,
+        "x": 60,
+        "y": 44
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": ""
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "battle and a unit are ready",
+      "what": "units",
+      "unit": "unit_ork_gretchin",
+      "min": 1,
+      "timeout": 40
+    },
+    {
+      "do": "editor",
+      "label": "the Gretchin's ability slot",
+      "unit": "unit_ork_gretchin_blasta_default",
+      "tab": "units",
+      "slot": "Order_Slot_0",
+      "settle": 0.5
+    },
+    {
+      "do": "editor",
+      "label": "click the unit-only key box: capture opens",
+      "clickKeyBox": 0,
+      "settle": 0.5,
+      "contains": [
+        "capture Key for"
+      ],
+      "unit": "unit_ork_gretchin_blasta_default",
+      "tab": "units",
+      "slot": "Order_Slot_0"
+    },
+    {
+      "do": "press",
+      "keys": "Enter",
+      "after": 0.6
+    },
+    {
+      "do": "editor",
+      "label": "Enter finished the capture and it stays closed",
+      "settle": 0.5,
+      "contains": [
+        "capture none"
+      ],
+      "unit": "unit_ork_gretchin_blasta_default",
+      "tab": "units",
+      "slot": "Order_Slot_0"
+    },
+    {
+      "do": "editor",
+      "label": "the Gretchin's ability slot",
+      "unit": "unit_ork_gretchin_blasta_default",
+      "tab": "units",
+      "slot": "Order_Slot_0",
+      "settle": 0.5
+    },
+    {
+      "do": "editor",
+      "label": "click the unit-only key box: capture opens",
+      "clickKeyBox": 0,
+      "settle": 0.5,
+      "contains": [
+        "capture Key for"
+      ],
+      "unit": "unit_ork_gretchin_blasta_default",
+      "tab": "units",
+      "slot": "Order_Slot_0"
+    },
+    {
+      "do": "press",
+      "keys": "Space",
+      "after": 0.6
+    },
+    {
+      "do": "editor",
+      "label": "Space finished the capture and it stays closed",
+      "settle": 0.5,
+      "contains": [
+        "capture none"
+      ],
+      "unit": "unit_ork_gretchin_blasta_default",
+      "tab": "units",
+      "slot": "Order_Slot_0"
+    },
+    {
+      "do": "editor",
+      "label": "close the editor",
+      "close": true
+    }
+  ],
+  "spot": [
+    60,
+    44,
+    15
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "editor_open_key_invalid",
+  "description": "The editor's key is free text in the cfg file, which a settings menu (such as MCM) can write while the game runs. A text that isn't a key is reported once, not every frame, and the default key opens and closes the editor. A valid key works at once.",
+  "profile": { "AutoCastByDefault": [] },
+  "steps": [
+    { "do": "wait", "seconds": 2 },
+    { "do": "snapshot", "name": "before" },
+    { "do": "editor", "openKey": "NotAKey" },
+    { "do": "assert", "label": "the bad key is reported", "what": "log", "since": "before", "contains": "Editor key 'NotAKey' is not a key" },
+    { "do": "snapshot", "name": "reported" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "assert", "label": "only once", "what": "log", "since": "reported", "contains": "NotAKey", "absent": true },
+    { "do": "press", "keys": "Ctrl+Shift+F10", "after": 1.5 },
+    { "do": "editor", "openKey": "NotAKey", "label": "the default key opened the editor", "contains": ["visible True"] },
+    { "do": "press", "keys": "Ctrl+Shift+F10", "after": 1.5 },
+    { "do": "editor", "openKey": "Ctrl+F9", "label": "the default key closed the editor", "contains": ["visible False"] },
+    { "do": "press", "keys": "Ctrl+F9", "after": 1.5 },
+    { "do": "editor", "openKey": "Ctrl+F9", "label": "a new key works at once", "contains": ["visible True"] },
+    { "do": "editor", "close": true },
+    { "do": "assert", "label": "no parser warning", "what": "log", "since": "before", "contains": "Unknown key in", "absent": true }
+  ]
+}

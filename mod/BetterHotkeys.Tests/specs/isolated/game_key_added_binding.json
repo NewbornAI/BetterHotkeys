@@ -1,0 +1,33 @@
+{
+  "name": "game_key_added_binding",
+  "description": "A game action the game leaves unbound (Save Game) gets its key as an added binding, and the rebinds after it still apply: the added binding's index was the map's, not the action's, so 1.1-1.2 threw 'Binding index N is out of range' and every later rebind was skipped. Also a chord (composite) on an action that is not the first of its map. Then 10 s idle in battle: the mod reports no slow frame.",
+  "order": 46,
+  "spot": [289, -156, 30],
+  "arena": {
+    "spawns": [
+      { "unit": "unit_adm_skivanguard_radium_default", "slot": 1, "x": 289, "y": -156, "count": 2 }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "Gameplay/SaveGame": "F8",
+      "Gameplay/CycleMainSelection": "Alt+Z",
+      "Gameplay/QuickSelectGroup3": "Y",
+      "InGameCommands/Order_Slot_6": "Ctrl+K"
+    }
+  },
+  "steps": [
+    { "do": "waitUntil", "label": "two Vanguard squads at the spot", "what": "units", "unit": "unit_adm_skivanguard", "min": 2, "timeout": 30, "setup": true },
+    { "do": "select", "unit": "unit_adm_skivanguard", "count": 2 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "assert", "label": "Save Game is on F8 (binding added)", "what": "gameAction", "action": "Gameplay/SaveGame", "keys": ["F8"], "timeout": 3 },
+    { "do": "assert", "label": "cycle selection is on Alt+Z", "what": "gameAction", "action": "Gameplay/CycleMainSelection", "keys": ["Alt+Z"], "absent": ["Tab"], "timeout": 3 },
+    { "do": "assert", "label": "group 3 is on Y", "what": "gameAction", "action": "Gameplay/QuickSelectGroup3", "keys": ["Y"], "absent": ["Digit3"], "timeout": 3 },
+    { "do": "assert", "label": "Order slot 6 is on Ctrl+K", "what": "gameAction", "action": "InGameCommands/Order_Slot_6", "keys": ["Ctrl+K"], "timeout": 3 },
+    { "do": "assert", "label": "no rebinding error", "what": "log", "contains": "out of range", "absent": true, "since": "start", "timeout": 1 },
+    { "do": "snapshot", "name": "idle" },
+    { "do": "wait", "seconds": 10 },
+    { "do": "assert", "label": "no slow frame while idle", "what": "log", "contains": "Slow frame", "absent": true, "since": "idle", "timeout": 1 }
+  ]
+}

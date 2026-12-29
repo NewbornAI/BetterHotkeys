@@ -1,0 +1,145 @@
+{
+  "name": "box_select_many",
+  "description": "Box select without builders over 9 squads and a Datasmith: the squads are reselected in one command (one by one took about 24 ms in one frame) and the main unit stays the game's choice, the first squad.",
+  "order": 63,
+  "spot": [
+    -69,
+    -86,
+    40
+  ],
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_katabreach_hvyarcrifle_default",
+        "slot": 1,
+        "x": -88,
+        "y": -90
+      },
+      {
+        "unit": "unit_adm_katabreach_hvyarcrifle_default",
+        "slot": 1,
+        "x": -82,
+        "y": -90
+      },
+      {
+        "unit": "unit_adm_katabreach_hvyarcrifle_default",
+        "slot": 1,
+        "x": -76,
+        "y": -90
+      },
+      {
+        "unit": "unit_adm_katabreach_hvyarcrifle_default",
+        "slot": 1,
+        "x": -70,
+        "y": -90
+      },
+      {
+        "unit": "unit_adm_katabreach_hvyarcrifle_default",
+        "slot": 1,
+        "x": -64,
+        "y": -90
+      },
+      {
+        "unit": "unit_adm_katabreach_hvyarcrifle_default",
+        "slot": 1,
+        "x": -58,
+        "y": -90
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": -80,
+        "y": -83
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": -72,
+        "y": -83
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": -64,
+        "y": -83
+      },
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": -52,
+        "y": -86
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "BoxSelectSkipsBuilders": true
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "the squads",
+      "what": "units",
+      "unit": "unit_adm_katabreach",
+      "min": 6,
+      "timeout": 40,
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "cursor",
+      "world": [
+        -95,
+        -96
+      ],
+      "button": "down"
+    },
+    {
+      "do": "cursor",
+      "world": [
+        -68,
+        -87
+      ],
+      "focus": false
+    },
+    {
+      "do": "cursor",
+      "world": [
+        -43,
+        -78
+      ],
+      "focus": false,
+      "button": "up",
+      "after": 0.7
+    },
+    {
+      "do": "assert",
+      "label": "all 9 squads, no builder, main unit as the game chose",
+      "what": "selection",
+      "count": 9,
+      "include": [
+        "unit_adm_skivanguard"
+      ],
+      "exclude": [
+        "unit_adm_datasmith"
+      ],
+      "mainIs": "unit_adm_katabreach",
+      "timeout": 3
+    },
+    {
+      "do": "assert",
+      "label": "the mod left the builder out",
+      "what": "log",
+      "contains": "Box select: left out 1 builder(s)"
+    },
+    {
+      "do": "assert",
+      "label": "in one command",
+      "what": "log",
+      "contains": "Selected 9 at once"
+    }
+  ]
+}

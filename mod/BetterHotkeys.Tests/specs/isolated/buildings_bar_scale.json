@@ -1,0 +1,88 @@
+{
+  "name": "buildings_bar_scale",
+  "description": "The buildings bar stays just above the unit bar's left end, at the HUD's own scale, with the game's UI size small, medium and large.",
+  "order": 76,
+  "spot": [
+    305,
+    -135,
+    40
+  ],
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": []
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "BuildingsBar": true
+  },
+  "steps": [
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_production1_s1",
+      "at": [
+        [
+          305,
+          -135
+        ],
+        [
+          285,
+          -135
+        ]
+      ],
+      "slot": 1,
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "uiSize",
+      "value": "small"
+    },
+    {
+      "do": "barPlace",
+      "label": "small UI",
+      "minScale": 0.99
+    },
+    {
+      "do": "screenshot",
+      "name": "small"
+    },
+    {
+      "do": "uiSize",
+      "value": "medium"
+    },
+    {
+      "do": "barPlace",
+      "label": "medium UI",
+      "minScale": 1.19
+    },
+    {
+      "do": "screenshot",
+      "name": "medium"
+    },
+    {
+      "do": "uiSize",
+      "value": "large"
+    },
+    {
+      "do": "barPlace",
+      "label": "large UI",
+      "minScale": 1.3
+    },
+    {
+      "do": "screenshot",
+      "name": "large"
+    },
+    {
+      "do": "uiSize",
+      "value": "small"
+    },
+    {
+      "do": "barPlace",
+      "label": "small again"
+    }
+  ]
+}

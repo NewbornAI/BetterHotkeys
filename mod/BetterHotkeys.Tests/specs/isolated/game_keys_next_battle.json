@@ -1,0 +1,17 @@
+{
+  "name": "game_keys_next_battle",
+  "description": "The rebinds outlive a battle change: this spec leaves a profile.json with game keys behind, so the next mission starts with it (run it before another isolated spec and read the log: 'New battle' without a 'Game keys set' after it). Here: a profile reload applies them, all on one log line, and a changed one replaces the old.",
+  "order": 61,
+  "profile": { "AutoCastByDefault": [] },
+  "steps": [
+    { "do": "profileFile", "set": { "GameActionKeys": { "Gameplay/QuickSelectGroup3": "Y", "Gameplay/CycleMainSelection": "Alt+Z", "Gameplay/SaveGame": "F8" } } },
+    { "do": "wait", "seconds": 2 },
+    { "do": "assert", "label": "group 3 on Y", "what": "gameAction", "action": "Gameplay/QuickSelectGroup3", "keys": ["Y"], "absent": ["Digit3"], "timeout": 3 },
+    { "do": "assert", "label": "cycle on Alt+Z", "what": "gameAction", "action": "Gameplay/CycleMainSelection", "keys": ["Alt+Z"], "absent": ["Tab"], "timeout": 3 },
+    { "do": "profileFile", "set": { "GameActionKeys": { "Gameplay/QuickSelectGroup3": "H", "Gameplay/SaveGame": "F8" } } },
+    { "do": "wait", "seconds": 2 },
+    { "do": "assert", "label": "group 3 on H, Y gone", "what": "gameAction", "action": "Gameplay/QuickSelectGroup3", "keys": ["H"], "absent": ["Y", "Digit3"], "timeout": 3 },
+    { "do": "assert", "label": "cycle back on Tab", "what": "gameAction", "action": "Gameplay/CycleMainSelection", "keys": ["Tab"], "absent": ["Alt+Z"], "timeout": 3 },
+    { "do": "assert", "label": "added binding on F8", "what": "gameAction", "action": "Gameplay/SaveGame", "keys": ["F8"], "timeout": 3 }
+  ]
+}

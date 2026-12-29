@@ -1,0 +1,96 @@
+{
+  "name": "build_menu_spacemarine",
+  "description": "Guard, player SpaceMarine: the editor's faction build menu and the HQ's production are the game's, slot by slot (the HQ offers one character: one Character slot). The editor draws the build menu as the game's HUD does, by DisplayOrder, each item keeping its slot key (Production 3 before Production 2).",
+  "order": 2,
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "InGameCommandsBuilding/Building_Slot_0": "Ctrl+F1",
+      "InGameCommandsBuilding/Building_Slot_1": "Ctrl+F2",
+      "InGameCommandsBuilding/Building_Slot_2": "Ctrl+F3",
+      "InGameCommandsBuilding/Building_Slot_3": "Ctrl+F4",
+      "InGameCommandsBuilding/Building_Slot_4": "Ctrl+F5",
+      "InGameCommandsBuilding/Building_Slot_5": "Ctrl+F6",
+      "InGameCommandsBuilding/Building_Slot_6": "Ctrl+F7",
+      "InGameCommandsBuilding/Building_Slot_7": "Ctrl+F8"
+    }
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "assert",
+      "label": "the editor's build menu is the game's",
+      "what": "log",
+      "since": "start",
+      "contains": "Editor build menu matches the game's for faction:SpaceMarine",
+      "timeout": 10
+    },
+    {
+      "do": "select",
+      "unit": "bdg_spm_hq",
+      "count": 1,
+      "anywhere": true,
+      "type": "Structure"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "assert",
+      "label": "the editor's HQ production is the game's",
+      "what": "log",
+      "since": "start",
+      "contains": "Editor production matches the game's HUD for bdg_spm_hq"
+    },
+    {
+      "do": "assert",
+      "label": "no menu or card differs",
+      "what": "log",
+      "since": "start",
+      "contains": "differs from the game",
+      "absent": true
+    },
+    {
+      "do": "screenshot",
+      "name": "SpaceMarine_hud"
+    },
+    {
+      "do": "editor",
+      "unit": "bdg_spm_hq_s1",
+      "tab": "units",
+      "label": "one Character slot in production",
+      "contains": [
+        "production: Character["
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "SpaceMarine_hq_editor"
+    },
+    {
+      "do": "editor",
+      "unit": "buildmenu:SpaceMarine",
+      "tab": "units",
+      "label": "cells in the HUD's order (DisplayOrder), each with its own slot key",
+      "contains": [
+        "build cells: bdg_spm_hq_s1=C+F1, bdg_spm_production1_s1=C+F2, bdg_spm_production3_s1=C+F4, bdg_spm_production2_s1=C+F3, bdg_spm_researchcenter_s1=C+F6, bdg_spm_redeployment_s1=C+F5, bdg_spm_turretsmall_base_s1=C+F8, bdg_spm_turretlarge_base_s1=C+F7"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "SpaceMarine_buildmenu_editor"
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ],
+  "arena": {
+    "playerFaction": "SpaceMarine",
+    "enemyFaction": "Necron"
+  }
+}

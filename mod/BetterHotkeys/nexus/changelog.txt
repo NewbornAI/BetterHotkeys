@@ -1,0 +1,117 @@
+1.5
+- Fix: the buildings bar was cut off when the game's UI size is Medium or Large. It now follows the UI size, and the size and shape of the screen.
+- The buildings bar now sits on the unit bar's frame, and fades out when the game's HUD slides away (pause menu).
+- New: with several Resurrection Galleries selected, their card shows that Ctrl sets the unit in all of them. In every language of the game.
+- Traditional Chinese: the editor's settings that were new in 1.4 are translated too.
+
+1.4
+- New, off by default: building keys can select all buildings of a type (editor, "Building keys select"). Pressing the key again shows the next building's command card, with all still selected. Production and research orders are then spread over the selected buildings.
+- New, off by default: a buildings bar above the unit bar, with your buildings by type and their progress (editor, "Buildings bar"). It hides with the game's HUD.
+- Ability multicast is now off by default, for existing profiles too. The game already makes all selected squads cast; the difference is that heal and repair on a target now send one squad, as in the game. To send them all, set "All units" on the repair or heal ability in the editor.
+- "All units" is now a per-ability choice only: as a global setting it did almost the same as the game.
+- While multicast is off, the mod no longer touches ability commands.
+- Fix: if multicast failed partway through, some squads could be ordered twice.
+- New: a quick double tap on the closest idle builder key moves the camera to that builder. Slower presses still go to the next one.
+- If a game update breaks one part of the mod, the rest now keeps working. The log says what is off.
+- Fix: much smaller frame spikes at the start of a battle and when game keys are changed.
+- Fix: Select all army, and a box select that leaves builders out, no longer cause a short hitch with a large army.
+- Fix: a key set for one building's upgrade (Requisition Point, Power Node...) did nothing: the game's key stayed. A Power Node's second and third generator now have their keys too; the game shows none. A key set on the Requisition Point counts for every faction.
+- Fix: a building selected while under construction could show Cancel as its first button in the editor afterwards.
+- Log: no more false warnings (missing game actions in the main menu, auto-cast on upgrade keys, buildings under construction, 'Unknown key in None') and no more thousands of HarmonyX lines at startup.
+- Fix: an invalid editor key in the settings file filled the log and left no key to open the editor. It is now reported once and Ctrl+Shift+F10 opens it.
+- Editor: background now matches the in-game menu instead of dark blue, with thinner, toned-down gold borders on selected buttons and rows.
+- Fix: typing in the chat no longer triggers hotkeys or closes the chat box.
+- Fix: units deployed again from the reserve now rejoin their auto-add group.
+- Editor: removed the unclear "Shift" entry from the Camera group. The key itself still works.
+
+1.3
+- Fix: the game no longer stutters once a second while a builder is selected or a build menu is open.
+- Fix: changing a game action that had no key (such as Save Game) failed, and the game keys after it in the list were skipped.
+- Fix: a building's production key could stop working if you selected the building while holding Ctrl, Shift or Alt.
+- Shift + a build menu key now starts placement, and clicking with Shift held queues several buildings.
+- Performance: much less work when an HQ or a whole army is selected, and when Ctrl, Shift or Alt is pressed.
+- The detailed log is now off by default. For a bug report, turn it on in the editor: Global tab, Defaults.
+- Log: slow frames caused by the mod are now recorded, with what took the time.
+
+1.2.0
+- Editor: the control-group modifiers are now named for what they do, Create group (Ctrl) and Add to group (Shift). Changing Ctrl now works.
+- Editor: structure selection keys share one line, as do structure abilities with Demolish and Set Rally Point.
+- Editor: button settings take one line each and span the full width of the panel.
+- Fix: a wargear Double slot (such as the Chronomancer's first) can now be planned with two upgrades, as in game.
+
+1.1.1
+- Editor: setting a game key to its original value no longer counts as a change.
+- Editor: the key or click that ends a key capture can no longer start a new one.
+
+1.1.0
+- New: auto-add to control group. Ctrl+Shift + a group key makes every unit of the selected types join that group, including ones produced later.
+- Auto-add groups are remembered per faction and kept for your next games. Ctrl + the group key ends it for the faction you play.
+- Editor: new look based on the game's HUD, with one tab per faction and every game key on the Global tab.
+- Editor: the wargear plan works like the game's menu, one upgrade per slot. Right-click removes a planned upgrade.
+- Editor: follows the game's language. The mod's own labels are in English and Traditional Chinese.
+- Editor: shows a conflict when two keys of the same numbered row are identical (such as Produce Unit 1 and 6).
+- Auto-repair removed, as it overrode your orders. The mod now only turns Repair's auto-cast on or off.
+- Fix: selecting some cards in the editor (such as the Requisition Point) could crash the game.
+- Fix: build menu keys also fired with the menu closed. They now work only while it is open.
+- Fix: Select all army and box select left out most Ork units. Only the Datasmith, Gretchin and Mekboy are now left out as builders.
+- Fix: Escape in the editor no longer also opens the game's pause menu.
+- Editor: the Space Marine and Necron build menus now match the game's layout.
+- Editor: reset a changed game key with Revert to game key in its key popup.
+- Editor: planned building upgrades are numbered from #1, and right-click removes them from the plan.
+- Editor: less clutter, with fewer counters, hints and notes.
+
+1.0.1
+- Fix: auto-cast at spawn and auto-repair could desync multiplayer games. Both now send normal game commands.
+- These commands now appear in replays and count as your actions.
+- Mouse 1-3 can no longer be hotkeys, as the game uses them to select, order and move the camera. Mouse 4 and 5 still can.
+- Editor: the Adeptus Mechanicus Power Node now lists only its own faction's generator.
+- Editor: Clear in the key capture popup now clears the key.
+
+0.9.10
+- New: mouse buttons can be used as hotkeys, alone or with modifiers.
+- Fix: game actions bound to a mouse button in the Controls menu now keep it and show it in the editor.
+
+0.9.9
+- Fix: turning an ability's auto-cast off by hand now sticks when auto-cast at spawn is on.
+
+0.9.8
+- Editor: every wargear button is now listed, including repeated options (such as Canoptek Wraiths).
+- Fix: a key shared by an ability and a wargear option no longer blocks either one, and the HUD shows the right key.
+- Fix: passive weapons and empty upgrade slots no longer take up a key.
+
+0.9.7
+- Auto-repair: units keep repairing nearby buildings when enemies are in range. Your own orders still come first.
+
+0.9.6
+- Select closest idle builder: a builder that is only moving now counts as idle.
+- On Orks, it selects only Gretchin and Mekboy by default. The Builders setting also includes units that can only construct.
+
+0.9.5
+- Fix: auto-repair now really starts repairing damaged buildings nearby, without changing your selection.
+
+0.9.4
+- Fix: modifier + key (such as Alt+Q) no longer also triggers the plain key.
+- Select closest idle builder: picks the one nearest the mouse pointer first, then the next nearest on each press.
+- Auto-cast at spawn now works without selecting the unit first.
+- New: Traditional Chinese labels in the editor (not yet checked by a native speaker).
+
+0.9.2
+- New: optional quick-cast attack-move, which confirms at the cursor without a click (Global tab, Defaults).
+- Fix: Retreat, Attack Move and ability keys now fire on key press, so fast orders are no longer lost.
+- Auto-cast at spawn now also applies to squads already on the field and to abilities gained from upgrades.
+- Alt + an ability key now toggles auto-cast for all selected squads.
+- Keys set in the editor now take priority over the game's global keys.
+- Changes made in the game's Controls menu now apply immediately.
+- Editor: fixed a false conflict on build menu keys set for one building.
+
+0.9.1
+- Editor: fixed some Ork characters (Alpha Squig, Buzzsnap) being merged into other heroes.
+- Editor: fixed the Technoarcheologist's ability slots.
+
+0.9.0
+- First public beta.
+- In-game editor (Ctrl+Shift+F10) with unit cards, every game hotkey and a build menu page per faction.
+- Keys per card slot, per ability or per unit, with modifiers and conflict warnings.
+- Auto-cast toggle (Alt + ability key), auto-cast by default, Shift-queue and quick-cast.
+- One key buys a planned set of upgrades or research.
+- Keys for stances, idle builders, select all army, buildings and deploying the first reserve, plus control group options.

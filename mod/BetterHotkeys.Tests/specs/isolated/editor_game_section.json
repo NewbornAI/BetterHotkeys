@@ -1,0 +1,60 @@
+{
+  "name": "editor_game_section",
+  "description": "Global tab, Game section: the control-group modifiers sit under Select Control Group, captioned Create group / Add to group (not the game's Left Shift / Control); HQ and research structure share one line with the production structures (HQ, 1, 2, 3, Research). Combat Preference is on the default card only, not repeated as a cell. The UI section has no Enter key (UI/Enter: no known use).",
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 289,
+        "y": -156,
+        "count": 1
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": []
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "a squad",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "global tab"
+    },
+    {
+      "do": "screenshot",
+      "name": "game_section"
+    },
+    {
+      "do": "assert",
+      "label": "group modifiers named for what they do; structures on one line; no UI Enter key",
+      "what": "uiText",
+      "contains": [
+        "Control group modifiers",
+        "Create group",
+        "Add to group",
+        "Select Structure",
+        "HQ"
+      ],
+      "lacks": [
+        "Combat Preference",
+        "Left Shift",
+        "Select Production Structure",
+        "Headquarters",
+        "Research Structure"
+      ]
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ]
+}
