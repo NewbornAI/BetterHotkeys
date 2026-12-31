@@ -93,12 +93,14 @@ public static class Editor
     {
         try
         {
-            if (_capture != null) { Capture(kb); return; }
+            if (_capture != null) { HideHoverTip(); Capture(kb); return; }
             if (_confirmReset)
             {
+                HideHoverTip();
                 if (kb.escapeKey.wasPressedThisFrame) { _confirmReset = false; Refresh(); }
                 return;
             }
+            UpdateHoverTip();
             CheckRightClick();
             if (kb.escapeKey.wasPressedThisFrame || OpenChord.PressedExactly(kb))
             {
@@ -131,6 +133,10 @@ public static class Editor
         if (_visible) Show(false);
         if (_root != null && !_root.WasCollected) Object.Destroy(_root);
         _root = null;
+        _hoverBox = null;
+        _hoverText = null;
+        _hoverShown = null;
+        _hoverTips.Clear();
         _sprites = null;
         _atlases = null;
         _font = null;
@@ -176,6 +182,7 @@ public static class Editor
             {
                 _capture = null;
                 _confirmReset = false;
+                HideHoverTip();
                 SaveScroll();
                 if (_root != null && !_root.WasCollected) _root.SetActive(false);
                 if (!_unblockOnRelease) BlockGameInput(false);
@@ -264,6 +271,90 @@ public static class Editor
     }
 
     /// <summary>A right click this frame over a slot that has one: run it.</summary>
+    private static readonly List<(RectTransform rect, RectTransform clip, string tip)> _hoverTips = new();
+    private static RectTransform _hoverBox;
+    private static TextMeshProUGUI _hoverText;
+    private static string _hoverShown;
+
+    private static void HoverTip(RectTransform rt, string tip)
+    {
+        if (rt == null || string.IsNullOrEmpty(tip)) return;
+        RectTransform clip = null;
+        var p = rt.parent;
+        for (var i = 0; i < 4 && p != null; i++, p = p.parent)
+            if (p.name == "Viewport") { clip = p.GetComponent<RectTransform>(); break; }
+        _hoverTips.Add((rt, clip, tip));
+    }
+
+    private static void HideHoverTip()
+    {
+        _hoverShown = null;
+        if (_hoverText != null && !_hoverText.WasCollected) _hoverText.text = "";
+        if (_hoverBox != null && !_hoverBox.WasCollected && _hoverBox.gameObject.activeSelf)
+            _hoverBox.gameObject.SetActive(false);
+    }
+
+    private static void EnsureHoverBox()
+    {
+        if (_hoverBox != null && !_hoverBox.WasCollected) return;
+        if (_root == null || _root.WasCollected) return;
+        _hoverBox = Box(_root.transform, "HoverTooltip", new Color(0.05f, 0.05f, 0.06f, 0.96f));
+        _hoverBox.GetComponent<Image>().raycastTarget = false;
+        Frame(_hoverBox, "Generic_Frame_ChamferedEdge_5px", 1.5f, Gold);
+        _hoverBox.anchorMin = new Vector2(0.5f, 0.5f);
+        _hoverBox.anchorMax = new Vector2(0.5f, 0.5f);
+        _hoverBox.pivot = new Vector2(0f, 1f);
+        _hoverText = Label(_hoverBox, "", 13.5f, Text, TextAlignmentOptions.TopLeft);
+        _hoverText.raycastTarget = false;
+        _hoverText.enableWordWrapping = true;
+        Place(_hoverText.rectTransform, Vector2.zero, Vector2.one, new Vector2(12, 8), new Vector2(-12, -8));
+        _hoverBox.gameObject.SetActive(false);
+    }
+
+    private static void UpdateHoverTip()
+    {
+        var m = Mouse.current;
+        if (m == null || _hoverTips.Count == 0 || _root == null || _root.WasCollected) { HideHoverTip(); return; }
+        var pos = m.position.ReadValue();
+        string found = null;
+        for (var i = _hoverTips.Count - 1; i >= 0; i--)
+        {
+            var (rect, clip, tip) = _hoverTips[i];
+            if (rect == null || rect.WasCollected || !rect.gameObject.activeInHierarchy) continue;
+            if (clip != null && (clip.WasCollected || !RectTransformUtility.RectangleContainsScreenPoint(clip, pos, null))) continue;
+            if (RectTransformUtility.RectangleContainsScreenPoint(rect, pos, null)) { found = tip; break; }
+        }
+        if (found == null) { HideHoverTip(); return; }
+        EnsureHoverBox();
+        if (_hoverBox == null || _hoverBox.WasCollected) return;
+        if (_hoverShown != found)
+        {
+            _hoverShown = found;
+            var localized = I18n.T(found);
+            if (_font != null && _hoverText.font != _font) _hoverText.font = _font;
+            _hoverText.text = localized;
+            var pref = _hoverText.GetPreferredValues(localized, 360f, 0f);
+            var w = Mathf.Clamp(pref.x + 26f, 140f, 386f);
+            var h = Mathf.Max(34f, pref.y + 18f);
+            _hoverBox.sizeDelta = new Vector2(w, h);
+        }
+        var rootRt = _root.GetComponent<RectTransform>();
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(rootRt, pos, null, out var lp))
+        {
+            var size = _hoverBox.sizeDelta;
+            var bounds = rootRt.rect;
+            var x = lp.x + 16f;
+            var y = lp.y - 18f;
+            if (x + size.x > bounds.xMax - 12f) x = lp.x - size.x - 12f;
+            if (x < bounds.xMin + 12f) x = bounds.xMin + 12f;
+            if (y - size.y < bounds.yMin + 12f) y = lp.y + size.y + 12f;
+            if (y > bounds.yMax - 12f) y = bounds.yMax - 12f;
+            _hoverBox.anchoredPosition = new Vector2(x, y);
+        }
+        if (!_hoverBox.gameObject.activeSelf) _hoverBox.gameObject.SetActive(true);
+        _hoverBox.SetAsLastSibling();
+    }
+
     private static void CheckRightClick()
     {
         var m = Mouse.current;
@@ -291,7 +382,7 @@ public static class Editor
     {
         if (_root == null || _root.WasCollected) return "";
         var all = _root.GetComponentsInChildren<TextMeshProUGUI>(true);
-        return all == null ? "" : string.Join(" / ", all.Select(t => t == null ? "" : t.text ?? "").Where(s => s.Length > 0));
+        return all == null ? "" : string.Join(" / ", all.Where(t => t != null && (t != _hoverText || (_hoverBox != null && _hoverBox.gameObject.activeSelf))).Select(t => t.text ?? "").Where(s => s.Length > 0));
     }
 
     internal static string TestState() =>
@@ -765,6 +856,8 @@ public static class Editor
         _shownTips.Clear();
         _clicks.Clear();
         _rightClicks.Clear();
+        _hoverTips.Clear();
+        HideHoverTip();
         SaveScroll();
         _scrollViews.Clear();
         _actionChords.Clear();
@@ -1561,7 +1654,9 @@ public static class Editor
             var b = Button(area, (n == 1 ? "Plan 1" : n.ToString()) + (has ? " •" : ""), locked ? () => { } : () => { _plan = k; _slot = null; Refresh(); },
                 w, 26, locked ? Off : Panel2, active: !locked && _plan == n);
             if (locked) b.GetComponentInChildren<TextMeshProUGUI>().color = Dim;
-            At(b.GetComponent<RectTransform>(), x, y, w / S, 26 / S);
+            var brt = b.GetComponent<RectTransform>();
+            At(brt, x, y, w / S, 26 / S);
+            HoverTip(brt, "Upgrade and research plan bought in order (as far as resources allow) when you press the matching Buy upgrade plan hotkey.");
             x += w / S + 5;
         }
         return x;
@@ -1572,7 +1667,9 @@ public static class Editor
     {
         if (p.UnfairOff || p.PlanFor(unitId, _plan).Count == 0) return;
         var clr = Button(area, "Clear plan", () => Edit(pp => pp.Plans(_plan).Remove(UnitCatalog.PlanKey(unitId))), 100, 26);
-        At(clr.GetComponent<RectTransform>(), right - 100 / S, y, 100 / S, 26 / S);
+        var crt = clr.GetComponent<RectTransform>();
+        At(crt, right - 100 / S, y, 100 / S, 26 / S);
+        HoverTip(crt, "Removes all items from this unit's current upgrade plan.");
     }
 
     private static void AddToPlan(Profile pp, string unit, string id)
@@ -2294,9 +2391,9 @@ public static class Editor
         _panelRows.Add(("Hotkeys", keys.GetComponent<RectTransform>(), m.Left?.Click != null || m.Right?.Click != null));
         DrawKeyBox(keys, m.Left);
         DrawKeyBox(keys, m.Right);
-        DrawSeg(col, "Cast mode", CastOpts, m.Cast);
-        DrawSeg(col, "Auto-cast at spawn", AutoOpts, m.Auto);
-        DrawSeg(col, "Ability multicast", MultiOpts, m.Multi);
+        DrawSeg(col, "Cast mode", CastOpts, m.Cast, "Normal waits for a click to confirm targeted abilities; Quick casts immediately at the cursor on keypress.");
+        DrawSeg(col, "Auto-cast at spawn", AutoOpts, m.Auto, "Automatically turns auto-cast on for this ability when the squad spawns.");
+        DrawSeg(col, "Ability multicast", MultiOpts, m.Multi, "When multiple squads are selected: Off uses default game behavior, Closest casts with the squad nearest the cursor, All casts with every selected squad.");
         var buttons = Row(col, 34);
         _panelRows.Add(("Reset", buttons.GetComponent<RectTransform>(), m.Reset != null));
         var rb = Button(buttons, m.ResetText ?? "Reset", () => m.Reset?.Invoke(), KeyW, 32, m.Reset != null ? Panel2 : Off);
@@ -2333,12 +2430,13 @@ public static class Editor
     private static string StripColor(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", "</?color[^>]*>", "");
 
     /// <summary>A row of 2-3 choices; the current one gold. Null or Pick == null: greyed, nothing current.</summary>
-    private static void DrawSeg(Transform col, string label, string[] options, Seg s)
+    private static void DrawSeg(Transform col, string label, string[] options, Seg s, string tip = null)
     {
         var active = s != null && s.Pick != null;
         // One line: the setting's name (what it is now under it), then its choices.
         var row = Row(col, 38);
         row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+        HoverTip(row.GetComponent<RectTransform>(), tip);
         _panelRows.Add((label, row.GetComponent<RectTransform>(), active));
         var note = string.IsNullOrEmpty(s?.Note) ? "" : $"\n<size=12><color=#{(active ? "A6A6A6" : "625E57")}>{s.Note}</color></size>";
         Label(row, I18n.T(label) + note, 15, active ? Text : Dim, TextAlignmentOptions.Left, 38, 200).enableWordWrapping = false;
@@ -3004,11 +3102,6 @@ public static class Editor
         spacer.AddComponent<LayoutElement>().flexibleWidth = 1;
         Action toggleFair = () =>
         {
-            if (RankedGuard.Active)
-            {
-                if (Engine.Profile.Disabled) Edit(pp => pp.Disabled = false);
-                return;
-            }
             if (Engine.Profile.EffectiveFair)
             {
                 RankedGuard.OverrideMultiplayerFair();
@@ -3024,9 +3117,12 @@ public static class Editor
         _clicks["button|Fair"] = toggleFair;
         _clicks["button|Reset"] = resetKeys;
         _clicks["button|Disable"] = toggleDisable;
-        Button(hdr, "Fair", toggleFair, 96, 26, Panel2, active: p.EffectiveFair);
-        Button(hdr, "Reset", resetKeys, 96, 26, Panel2);
-        Button(hdr, "Disable", toggleDisable, 104, 26, Panel2, active: p.Disabled);
+        HoverTip(Button(hdr, "Fair", toggleFair, 96, 26, Panel2, active: p.EffectiveFair).GetComponent<RectTransform>(),
+            "Keep only custom key rebinds; turns off all automation, quick-cast, multicast, mod hotkeys, and the buildings bar. Defaults on in multiplayer.");
+        HoverTip(Button(hdr, "Reset", resetKeys, 96, 26, Panel2).GetComponent<RectTransform>(),
+            "Reset all Better Hotkeys settings, overrides, plans, and game key rebinds back to defaults.");
+        HoverTip(Button(hdr, "Disable", toggleDisable, 104, 26, Panel2, active: p.Disabled).GetComponent<RectTransform>(),
+            "Turn the mod completely off so the base game handles all hotkeys. Your saved settings are kept.");
         var colA = Scroll(gk, Vector2.zero, new Vector2(0.5f, 1), new Vector2(18, 14), new Vector2(-12, -60), "globalLeft", false);
         var colB = Scroll(gk, new Vector2(0.5f, 0), Vector2.one, new Vector2(12, 14), new Vector2(-18, -60), "globalMiddle", false);
         BuildGameKeys(colA, colB, p);
@@ -3061,19 +3157,31 @@ public static class Editor
                 if (c.Valid && OpenKey != null) { OpenKey.Value = c.ToProfileString(); Refresh(); }
             }), false);
         }
-        KeyRow(right, "Select closest idle builder", p.SelectIdleBuilders, (pp, v) => pp.SelectIdleBuilders = v, "SelectIdleBuilders", locked);
-        KeyRow(right, "Select all army", p.SelectAllArmy, (pp, v) => pp.SelectAllArmy = v, "SelectAllArmy", locked);
-        KeyRow(right, "Deploy first reserve", p.DeployFirstReserve, (pp, v) => pp.DeployFirstReserve = v, "DeployFirstReserve", locked);
-        KeyRow(right, "Buy upgrade plan", p.BuyUpgradePlan, (pp, v) => pp.BuyUpgradePlan = v, "BuyUpgradePlan", locked);
-        KeyRow(right, "Buy upgrade plan 2", p.BuyUpgradePlan2, (pp, v) => pp.BuyUpgradePlan2 = v, "BuyUpgradePlan2", locked);
-        KeyRow(right, "Buy upgrade plan 3", p.BuyUpgradePlan3, (pp, v) => pp.BuyUpgradePlan3 = v, "BuyUpgradePlan3", locked);
-        KeyRow(right, "Aggressive stance", p.StanceAggressive, (pp, v) => pp.StanceAggressive = v, "StanceAggressive", locked);
-        KeyRow(right, "Defensive stance", p.StanceDefensive, (pp, v) => pp.StanceDefensive = v, "StanceDefensive", locked);
-        KeyRow(right, "Hold position", p.StanceHold, (pp, v) => pp.StanceHold = v, "StanceHold", locked);
+        KeyRow(right, "Select closest idle builder", p.SelectIdleBuilders, (pp, v) => pp.SelectIdleBuilders = v, "SelectIdleBuilders", locked,
+            "Selects the idle builder closest to your cursor (or all idle builders, depending on the default below). Double-tap centers the camera.");
+        KeyRow(right, "Select all army", p.SelectAllArmy, (pp, v) => pp.SelectAllArmy = v, "SelectAllArmy", locked,
+            "Selects all combat units, leaving repair-capable builders out.");
+        KeyRow(right, "Deploy first reserve", p.DeployFirstReserve, (pp, v) => pp.DeployFirstReserve = v, "DeployFirstReserve", locked,
+            "Deploys the first available squad from your reserve.");
+        KeyRow(right, "Buy upgrade plan", p.BuyUpgradePlan, (pp, v) => pp.BuyUpgradePlan = v, "BuyUpgradePlan", locked,
+            "Buys all affordable planned upgrades and research in Plan 1 for the selected squad(s) or building(s), in order, stopping when resources run out.");
+        KeyRow(right, "Buy upgrade plan 2", p.BuyUpgradePlan2, (pp, v) => pp.BuyUpgradePlan2 = v, "BuyUpgradePlan2", locked,
+            "Buys all affordable planned upgrades and research in Plan 2 for the selected squad(s) or building(s), in order, stopping when resources run out.");
+        KeyRow(right, "Buy upgrade plan 3", p.BuyUpgradePlan3, (pp, v) => pp.BuyUpgradePlan3 = v, "BuyUpgradePlan3", locked,
+            "Buys all affordable planned upgrades and research in Plan 3 for the selected squad(s) or building(s), in order, stopping when resources run out.");
+        KeyRow(right, "Aggressive stance", p.StanceAggressive, (pp, v) => pp.StanceAggressive = v, "StanceAggressive", locked,
+            "Switches the selected squads directly to Aggressive stance without cycling.");
+        KeyRow(right, "Defensive stance", p.StanceDefensive, (pp, v) => pp.StanceDefensive = v, "StanceDefensive", locked,
+            "Switches the selected squads directly to Defensive stance without cycling.");
+        KeyRow(right, "Hold position", p.StanceHold, (pp, v) => pp.StanceHold = v, "StanceHold", locked,
+            "Switches the selected squads directly to Hold Position stance without cycling.");
         Header(right, "Mod modifiers");
-        ModRow(right, "Auto-cast toggle", p.AutoCastToggleModifier, (pp, v) => pp.AutoCastToggleModifier = v, locked: locked);
-        ModRow(right, "Remove from control group", p.RemoveFromGroupModifier, (pp, v) => pp.RemoveFromGroupModifier = v, locked: locked);
-        ModRow(right, "Auto-add unit type to control group", p.AutoAddToGroupModifier, (pp, v) => pp.AutoAddToGroupModifier = v, true, locked);
+        ModRow(right, "Auto-cast toggle", p.AutoCastToggleModifier, (pp, v) => pp.AutoCastToggleModifier = v, locked: locked,
+            tip: "Hold this modifier and press an ability's key to toggle its auto-cast on or off for all selected squads.");
+        ModRow(right, "Remove from control group", p.RemoveFromGroupModifier, (pp, v) => pp.RemoveFromGroupModifier = v, locked: locked,
+            tip: "Hold this modifier and press a control group key to remove the selected units from that group.");
+        ModRow(right, "Auto-add unit type to control group", p.AutoAddToGroupModifier, (pp, v) => pp.AutoAddToGroupModifier = v, true, locked,
+            tip: "Hold this modifier and press a control group key to automatically add future squads of the selected unit types to that group.");
         if (p.Buildings.Count > 0) Header(right, "Buildings");
         foreach (var (id, k) in p.Buildings.ToList())
         {
@@ -3092,35 +3200,46 @@ public static class Editor
         Header(right, "Defaults");
         var layout = KeyNames.Layout;
         Toggle(right, $"Keyboard layout: {(layout == "Auto" ? $"{LayoutName(KeyNames.SystemLayout)} (auto)" : layout)}", () => Edit(pp =>
-            KeyNames.SwitchLayout(pp, KeyNames.Layouts[(Array.IndexOf(KeyNames.Layouts, layout) + 1) % KeyNames.Layouts.Length])));
+            KeyNames.SwitchLayout(pp, KeyNames.Layouts[(Array.IndexOf(KeyNames.Layouts, layout) + 1) % KeyNames.Layouts.Length])),
+            tip: "Layout used to display key names on badges and in the editor (Auto reads your OS keyboard layout).");
         Toggle(right, $"Auto-cast reinforcement at spawn: {(p.ReinforcementAutoCastOn ? "on" : "off")}", () => Edit(pp =>
         {
             if (pp.ReinforcementAutoCastOn) pp.AutoCastByDefault.Remove(Profile.ReinforcementAutoCast);
             else pp.AutoCastByDefault.Add(Profile.ReinforcementAutoCast);
-        }), locked);
-        Toggle(right, $"Quick-cast by default: {(p.QuickCast ? "on" : "off")}", () => Edit(pp => pp.QuickCast = !pp.QuickCast), locked);
-        Toggle(right, $"Quick-cast attack-move: {(p.QuickAttackMove ? "on" : "off")}", () => Edit(pp => pp.QuickAttackMove = !pp.QuickAttackMove), locked);
+        }), locked, tip: "Automatically turns Reinforce auto-cast on for newly spawned squads.");
+        Toggle(right, $"Quick-cast by default: {(p.QuickCast ? "on" : "off")}", () => Edit(pp => pp.QuickCast = !pp.QuickCast), locked,
+            tip: "Targeted abilities cast immediately at the cursor on keypress, without needing a left click.");
+        Toggle(right, $"Quick-cast attack-move: {(p.QuickAttackMove ? "on" : "off")}", () => Edit(pp => pp.QuickAttackMove = !pp.QuickAttackMove), locked,
+            tip: "Attack-move orders immediately at the cursor on keypress, without needing a left click.");
         var multicast = Profile.ParseMode(p.AbilityMulticast) ?? SeveralUnitsMode.Default;
         Toggle(right, $"Ability multicast: {MulticastName(multicast)}",
-            () => Edit(pp => pp.AbilityMulticast = multicast == SeveralUnitsMode.Default ? "Closest" : "Off"), locked); // All units: per ability only
+            () => Edit(pp => pp.AbilityMulticast = multicast == SeveralUnitsMode.Default ? "Closest" : "Off"), locked,
+            tip: "Controls whether casting an ability with multiple squads selected uses only the closest squad or lets the game cast with all."); // All units: per ability only
         Toggle(right, $"Building keys select: {(p.AllBuildings ? "All, spread orders" : "One at a time")}",
-            () => Edit(pp => pp.BuildingSelection = pp.AllBuildings ? "One" : "All"), locked);
-        Toggle(right, $"Buildings bar: {(p.BuildingsBar ? "on" : "off")}", () => Edit(pp => pp.BuildingsBar = !pp.BuildingsBar), locked);
+            () => Edit(pp => pp.BuildingSelection = pp.AllBuildings ? "One" : "All"), locked,
+            tip: "All, spread orders: building hotkeys select every matching building and spread production/orders across them. One at a time: cycles one building per press.");
+        Toggle(right, $"Buildings bar: {(p.BuildingsBar ? "on" : "off")}", () => Edit(pp => pp.BuildingsBar = !pp.BuildingsBar), locked,
+            tip: "Shows a quick-access bar of your buildings on the HUD.");
         Toggle(right, $"Control groups: {(p.SeveralGroups ? "Several per unit" : "One per unit")}",
-            () => Edit(pp => pp.ControlGroupMode = pp.SeveralGroups ? "One" : "Several"), locked);
-        Toggle(right, $"Deploy reserve at the cursor: {(p.DeployReserveAtCursor ? "on" : "off")}", () => Edit(pp => pp.DeployReserveAtCursor = !pp.DeployReserveAtCursor), locked);
-        Toggle(right, $"Box select leaves builders out: {(p.BoxSelectSkipsBuilders ? "on" : "off")}", () => Edit(pp => pp.BoxSelectSkipsBuilders = !pp.BoxSelectSkipsBuilders), locked);
+            () => Edit(pp => pp.ControlGroupMode = pp.SeveralGroups ? "One" : "Several"), locked,
+            tip: "One per unit: adding a unit to a group removes it from others. Several per unit: a unit can belong to multiple control groups.");
+        Toggle(right, $"Deploy reserve at the cursor: {(p.DeployReserveAtCursor ? "on" : "off")}", () => Edit(pp => pp.DeployReserveAtCursor = !pp.DeployReserveAtCursor), locked,
+            tip: "Deploys reserve squads directly at the cursor position instead of waiting for a click.");
+        Toggle(right, $"Box select leaves builders out: {(p.BoxSelectSkipsBuilders ? "on" : "off")}", () => Edit(pp => pp.BoxSelectSkipsBuilders = !pp.BoxSelectSkipsBuilders), locked,
+            tip: "When box-selecting both combat units and repair-capable builders, keeps only the combat units selected.");
         Toggle(right, $"Idle builder hotkey: {(p.IdleBuilderAll ? "all idle builders" : "one per press")}",
-            () => Edit(pp => pp.IdleBuilderSelection = pp.IdleBuilderAll ? "One" : "All"), locked);
+            () => Edit(pp => pp.IdleBuilderSelection = pp.IdleBuilderAll ? "One" : "All"), locked,
+            tip: "Choose whether the idle builder hotkey selects one builder per press (closest to cursor first) or all idle builders at once.");
         Toggle(right, $"Idle builders selected: {(p.IdleBuilderAllBuilders ? "all builders" : "repair-capable only")}",
-            () => Edit(pp => pp.IdleBuilderFilter = pp.IdleBuilderAllBuilders ? "Repairers" : "Builders"), locked);
+            () => Edit(pp => pp.IdleBuilderFilter = pp.IdleBuilderAllBuilders ? "Repairers" : "Builders"), locked,
+            tip: "Repair-capable only excludes combat squads that can also construct (such as Ork Boyz); all builders includes them.");
         // A BepInEx setting, not the profile's: it is about this install, and logs before a profile loads.
         Toggle(right, $"Detailed log: {(Plugin.DebugLog.Value ? "on" : "off")}", () =>
         {
             Plugin.DebugLog.Value = !Plugin.DebugLog.Value;
             Plugin.L.LogInfo($"Detailed log: {(Plugin.DebugLog.Value ? "on" : "off")}.");
             Refresh();
-        });
+        }, tip: "Writes extra diagnostic lines to BepInEx/LogOutput.log for troubleshooting.");
 
         if (_focusScroll && _focus != null && _rowOf.TryGetValue(_focus, out var focused)) ScrollTo(focused.row, focused.list);
         _focusScroll = false;
@@ -3389,10 +3508,11 @@ public static class Editor
         if (mine != null) Button(r, "Game key", () => Edit(pp => { if (queue) pp.QueueModifier = ""; else pp.GameActionKeys.Remove(path); }), 90, 30);
     }
 
-    private static void KeyRow(Transform parent, string label, string value, Action<Profile, string> set, string mod = null, bool locked = false)
+    private static void KeyRow(Transform parent, string label, string value, Action<Profile, string> set, string mod = null, bool locked = false, string tip = null)
     {
         var r = Row(parent, 28);
         r.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+        HoverTip(r.GetComponent<RectTransform>(), tip);
         var target = mod == null ? null : "mod:BetterHotkeys/" + mod;
         var bad = !locked && target != null && _conflicted.Contains(target);
         if (target != null) MarkRow(r, target, "globalRight");
@@ -3403,10 +3523,11 @@ public static class Editor
         ClearX(r, set1 ? () => Edit(pp => set(pp, "")) : null);
     }
 
-    private static void ModRow(Transform parent, string label, string value, Action<Profile, string> set, bool combo = false, bool locked = false)
+    private static void ModRow(Transform parent, string label, string value, Action<Profile, string> set, bool combo = false, bool locked = false, string tip = null)
     {
         var r = Row(parent, 28);
         r.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+        HoverTip(r.GetComponent<RectTransform>(), tip);
         Label(r, label, 14.5f, locked ? Dim : Text, TextAlignmentOptions.Left, 26, 300);
         var set1 = !locked && !string.IsNullOrEmpty(value);
         KeyCell(r, set1 ? value : $"{I18n.T("game")} / {I18n.T("off")}", set1, false, locked ? null : () => StartCapture(label, true,
@@ -3655,13 +3776,19 @@ public static class Editor
 
     /// <summary>A default: its name, then its value. On/off is a pair with antique brass on the chosen one; any
     /// other value is a crisp iron button that goes to the next value.</summary>
-    private static void Toggle(Transform parent, string text, Action click, bool locked = false)
+    private static void Toggle(Transform parent, string text, Action click, bool locked = false, string tip = null)
     {
         var cut = text.IndexOf(": ", StringComparison.Ordinal);
         if (!locked) _clicks["toggle|" + (cut < 0 ? text : text.Substring(0, cut))] = click; // (tests)
-        if (cut < 0) { Button(parent, text, locked ? () => { } : click, 520, 30, locked ? Off : Panel2); return; }
+        if (cut < 0)
+        {
+            var b0 = Button(parent, text, locked ? () => { } : click, 520, 30, locked ? Off : Panel2);
+            HoverTip(b0.GetComponent<RectTransform>(), tip);
+            return;
+        }
         var value = text.Substring(cut + 2);
         var r = Row(parent, 27);
+        HoverTip(r.GetComponent<RectTransform>(), tip);
         var h = r.GetComponent<HorizontalLayoutGroup>();
         h.childAlignment = TextAnchor.MiddleLeft; h.spacing = 4;
         var l = Label(r, text.Substring(0, cut), 14, locked ? Dim : Text, TextAlignmentOptions.Left, 26, 274);

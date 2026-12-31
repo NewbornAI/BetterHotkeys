@@ -29,7 +29,7 @@ namespace BetterHotkeys;
 public class Plugin : BasePlugin
 {
     public const string Guid = "dow4.betterhotkeys";
-    public const string Version = "1.6";
+    public const string Version = "1.6.1";
     internal static ManualLogSource L;
     internal static ConfigEntry<bool> EngineEnabled;
     internal static ConfigEntry<bool> DebugLog;

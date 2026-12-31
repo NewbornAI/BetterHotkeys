@@ -2,7 +2,9 @@
 
 *The current release and its known limits.*
 
-Better Hotkeys 1.6 is the current release (tagged v1.6, 2026-12-31): Fair mode and Disable buttons, multiplayer default Fair (overridable) and Ranked Fair lock, greyed-out disabled keys showing base game keys across all tabs, Korean and French editor localization (with Korean font loading), and a Reset confirmation dialog that actually resets all settings to default. Tested: `locale_zh_hant`, `locale_ko_kr`, `locale_fr_fr`, `fair_and_disable`, `reset_confirm` all passed.
+Better Hotkeys 1.6.1 is the current release (tagged v1.6.1, 2026-12-31): binding multiple building upgrade slots (such as all three Power Node generators) to the same key queues them one by one on each press without cancelling already-upgrading slots; Fair mode is no longer locked/enforced in Ranked (multiplayer and Ranked still default Fair on, overridable); editor mouseover tooltips for Fair/Reset/Disable, mod hotkeys, mod modifiers, defaults, and unit panel controls (with zh-Hant, ko-KR, fr-FR translations). Tested: `building_upgrade_keys`, `building_upgrade_same_key`, `fair_and_disable`, `reset_confirm` all passed.
+
+Better Hotkeys 1.6 (v1.6, 2026-12-31): Fair mode and Disable buttons, multiplayer default Fair (overridable) and Ranked Fair lock, greyed-out disabled keys showing base game keys across all tabs, Korean and French editor localization (with Korean font loading), and a Reset confirmation dialog that actually resets all settings to default. Tested: `locale_zh_hant`, `locale_ko_kr`, `locale_fr_fr`, `fair_and_disable`, `reset_confirm` all passed.
 
 Better Hotkeys 1.5 (v1.5, 2026-12-28): the buildings bar follows the game's UI size and the resolution (a player's report; screens above 1080p untested), sits on the unit bar's frame (checked on all four factions' HUDs) and fades with the HUD; the gallery card shows the Ctrl hint, in all 13 languages. The 1.4 settings are in Traditional Chinese too. Full suite 103/104 (20261228-070425), the one failure and the later changes rerun and passed.
 

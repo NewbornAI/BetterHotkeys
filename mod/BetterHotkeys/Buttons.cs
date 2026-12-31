@@ -214,7 +214,23 @@ public sealed class StructureUpgradeButton : IHudButton
     public string OrderId => HudIds.Real(Vm._upgradeOption?.Identifier) ?? HudIds.Real(Vm._identifier) ?? InputAction;
     public bool IsAutoExecuting => false;
     public string Icon => Vm._upgradeData?.Icon;
+    /// <summary>True when this upgrade slot is free to start buying (not already upgrading or installed).</summary>
+    public bool CanBuy
+    {
+        get
+        {
+            try
+            {
+                if (Vm._upgradeSlotActor is { } slot && slot.SlotState != KingArt.BattleLib.Public.Upgrades.UpgradeSlotState.Free)
+                    return false;
+                if (Vm._isCompleted || Vm._hasProgress || Vm._canCancel) return false;
+            }
+            catch { /* fall through */ }
+            return true;
+        }
+    }
     public void Hotkey(bool down) => Vm.OnHotkeyPressed(down, false);
+    public bool TryHotkey(bool down) => Vm.OnHotkeyPressed(down, false);
 }
 
 /// <summary>Auto-cast state per squad and ability, learned from every toggle command (mod or HUD click).</summary>

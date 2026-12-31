@@ -1,3 +1,8 @@
+1.6.1
+- Fix: binding multiple building upgrade slots (such as all three Power Node generators) to the same key now queues them one by one on each press again instead of blocking slots 2 and 3, and extra presses do not cancel an already-upgrading slot.
+- Fair mode is no longer locked/enforced in Ranked: multiplayer (including Ranked) still defaults Fair mode on, and players can toggle it off at their own risk.
+- Editor: added mouseover tooltips explaining the Fair/Reset/Disable buttons, mod hotkeys, mod modifiers, defaults, and unit panel controls (with Traditional Chinese, Korean, and French translations).
+
 1.6
 - New: Fair mode and Disable buttons in the editor's Global tab. Fair mode keeps custom hotkeys working while turning off the mod's extra features; Disable turns the mod off completely and restores base game hotkeys. Disabled keys and settings are greyed out across all tabs and show the key that actually works.
 - Multiplayer turns Fair mode on by default (you can override it with the buttons). In Ranked, Fair mode is locked on, though you can still disable the mod completely.

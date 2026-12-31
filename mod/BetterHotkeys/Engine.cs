@@ -418,6 +418,15 @@ public static class Engine
             if (e.Passive || !e.Chord.Valid) continue;
             if (taken.TryGetValue((e.Map, e.Chord), out var winner))
             {
+                if (e.Button.Kind == "structure-upgrade" && winner.Button.Kind == "structure-upgrade")
+                {
+                    // Multiple building upgrade places on the same key: fire one after another (first available),
+                    // as the base game does. The mod owns the whole group so a single press never fires both the
+                    // game's first place and the mod's later places.
+                    winner.GameOwned = false;
+                    e.GameOwned = false;
+                    continue;
+                }
                 e.Blocked = true;
                 Report($"[{CardUnit}] {e.OrderId} ({e.Map}/{e.Slot}, {e.Tier}) and {winner.OrderId} ({winner.Map}/{winner.Slot}, {winner.Tier}) " +
                        $"both use {e.Chord}: {winner.OrderId} wins, {e.OrderId} has no working key.");
@@ -567,6 +576,7 @@ public static class Engine
         var queueMod = QueueModifier();
         bool modHeld = mod.Valid && mod.Held(kb);
 
+        HashSet<Chord> firedStructureUpgrades = null;
         foreach (var e in Card)
         {
             if (e.Passive || e.Blocked || !e.Chord.Valid || !e.Chord.Key.WasPressedThisFrame) continue;
@@ -581,6 +591,29 @@ public static class Engine
             if (c.Ctrl != ec || c.Alt != ea || c.Shift != es) continue;
             if (toggle) { ToggleAutoCast(e); return; }
             if (e.GameOwned) continue; // the game's own input action fires it (see GameHotkey)
+            if (e.Button is StructureUpgradeButton)
+            {
+                if (firedStructureUpgrades != null && firedStructureUpgrades.Contains(c)) continue;
+                (firedStructureUpgrades ??= new()).Add(c);
+                // When several building upgrade places share one key, fire the first free one (never cancel an
+                // already-upgrading slot on a repeat press), matching the base game's single-key queueing.
+                var group = Card.Where(x => !x.Passive && !x.Blocked && !x.GameOwned &&
+                                 x.Button is StructureUpgradeButton && x.Chord.Equals(c))
+                    .OrderBy(x => x.SlotIndex).ToList();
+                var shared = group.Count > 1;
+                foreach (var u in group)
+                {
+                    var btn = (StructureUpgradeButton)u.Button;
+                    if (shared && !btn.CanBuy) continue;
+                    if (!CallHandled(btn, true)) continue;
+                    Plugin.Dbg($"Key {c} -> {u.OrderId} ({u.Button.Kind}) on {CardUnit}");
+                    if (!HeldModButtons.TryGetValue(c.Key, out var h)) HeldModButtons[c.Key] = h = new List<IHudButton>();
+                    if (!h.Contains(u.Button)) h.Add(u.Button);
+                    Pressed(u);
+                    break;
+                }
+                continue;
+            }
             Plugin.Dbg($"Key {c} -> {e.OrderId} ({e.Button.Kind}) on {CardUnit}");
             if (!HeldModButtons.TryGetValue(c.Key, out var held)) HeldModButtons[c.Key] = held = new List<IHudButton>();
             if (!held.Contains(e.Button)) held.Add(e.Button);
@@ -647,6 +680,15 @@ public static class Engine
         Dispatching = true;
         try { b.Hotkey(down); }
         catch (Exception ex) { Plugin.L.LogError(ex); }
+        finally { Dispatching = false; }
+    }
+
+    private static bool CallHandled(StructureUpgradeButton b, bool down)
+    {
+        if (b == null || !b.Alive) return false;
+        Dispatching = true;
+        try { return b.TryHotkey(down); }
+        catch (Exception ex) { Plugin.L.LogError(ex); return false; }
         finally { Dispatching = false; }
     }
 

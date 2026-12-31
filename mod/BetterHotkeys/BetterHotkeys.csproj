@@ -3,7 +3,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>BetterHotkeys</AssemblyName>
     <!-- Keep equal to Plugin.Version (tools/package_release.sh refuses to package if they differ). -->
-    <Version>1.6</Version>
+    <Version>1.6.1</Version>
     <Product>Better Hotkeys</Product>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- Nothing about the build machine in the shipped dll: the pdb path it records is mapped to a neutral one,

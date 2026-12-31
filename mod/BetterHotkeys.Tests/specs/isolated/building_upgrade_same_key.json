@@ -1,0 +1,169 @@
+{
+  "name": "building_upgrade_same_key",
+  "description": "Binding all three building upgrade places to the same key (Backquote) queues Power Node generators one by one on each press, with no conflict.",
+  "order": 61,
+  "spot": [
+    159,
+    95,
+    40
+  ],
+  "arena": {
+    "aiOff": true,
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 157,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Skill_0": "Backquote",
+      "InGameStructureCommands/Structure_Skill_1": "Backquote",
+      "InGameStructureCommands/Structure_Skill_2": "Backquote"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_powernode_open_s1",
+      "at": [
+        [
+          170,
+          85
+        ]
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_powernode_open_s1",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "assert",
+      "what": "card",
+      "contains": [
+        "upg_adm_powergenerator1 chord ` blocked False owned False passive False shown `",
+        "upg_adm_powergenerator2 chord ` blocked False owned False passive False shown `",
+        "upg_adm_powergenerator3 chord ` blocked False owned False passive False shown `"
+      ],
+      "label": "all three power generator slots share Backquote without being blocked",
+      "timeout": 3
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator1",
+      "total": 1,
+      "timeout": 3,
+      "label": "first press starts generator 1"
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator2",
+      "total": 0,
+      "timeout": 3,
+      "label": "first press does not start generator 2"
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator3",
+      "total": 0,
+      "timeout": 3,
+      "label": "first press does not start generator 3"
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator2",
+      "total": 1,
+      "timeout": 3,
+      "label": "second press queues generator 2"
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator3",
+      "total": 0,
+      "timeout": 3,
+      "label": "second press does not start generator 3"
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator3",
+      "total": 1,
+      "timeout": 3,
+      "label": "third press queues generator 3"
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator1",
+      "total": 1,
+      "timeout": 3,
+      "label": "extra press does not cancel generator 1"
+    },
+    {
+      "do": "assert",
+      "what": "log",
+      "since": "start",
+      "lacks": "both use Backquote",
+      "label": "no conflict logged for shared structure upgrade key"
+    }
+  ]
+}

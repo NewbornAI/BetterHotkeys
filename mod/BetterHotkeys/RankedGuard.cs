@@ -1,6 +1,5 @@
-// Enforces Fair mode on the Multiplayer -> Ranked tab, in a ranked lobby, and throughout any ranked match,
-// and defaults to Fair mode in any other multiplayer lobby/match (where the player can still override it with
-// the Fair / Disable buttons).
+// Defaults Fair mode on in multiplayer (including the Ranked tab, ranked lobbies, and ranked matches) while
+// leaving the player free to override it with the Fair / Disable buttons at their own risk.
 // Event-driven (Harmony hooks on menu navigation, leaderboard, game setup, and match lifecycle) plus a one-shot
 // sync when the editor opens: zero per-frame polling and zero IL2CPP calls during battle.
 // The player's own singleplayer FairMode preference in profile.json is never overwritten.
@@ -36,16 +35,16 @@ internal static class RankedGuard
     internal static bool? TestForceRanked;
     internal static bool? TestForceMultiplayer;
 
-    /// <summary>True whenever Fair mode is enforced and locked by Ranked. Plain bool read: zero per-frame cost.</summary>
+    /// <summary>True whenever on the Ranked tab, in a ranked lobby, or in a ranked match. Plain bool read: zero per-frame cost.</summary>
     internal static bool Active => TestForceRanked ?? _active;
 
     /// <summary>True while in any multiplayer screen, lobby, or match.</summary>
     internal static bool InMultiplayer => TestForceMultiplayer ?? _inMultiplayer;
 
-    /// <summary>True when non-ranked multiplayer defaulted Fair mode on and the player hasn't overridden it in this session.</summary>
-    internal static bool MultiplayerFairActive => InMultiplayer && !Active && !_mpOverride;
+    /// <summary>True when multiplayer (including ranked) defaulted Fair mode on and the player hasn't overridden it in this session.</summary>
+    internal static bool MultiplayerFairActive => (InMultiplayer || Active) && !_mpOverride;
 
-    /// <summary>The player clicked Fair in non-ranked multiplayer to turn Fair off for this multiplayer session.</summary>
+    /// <summary>The player clicked Fair in multiplayer/ranked to turn Fair off for this session.</summary>
     internal static void OverrideMultiplayerFair() { _mpOverride = true; }
 
     internal static void ResetMultiplayerOverride() { _mpOverride = false; }
@@ -175,20 +174,14 @@ internal static class RankedGuard
         }
         _active = nextRanked;
 
-        if (rankedChanged)
-        {
-            Plugin.L.LogInfo(nextRanked
-                ? $"Ranked {(InRankedMatch ? "match" : "tab")} active: Fair mode enforced and locked."
-                : "Left ranked: Fair mode lock released.");
-        }
-        else if (mpChanged)
+        if (mpChanged)
         {
             Plugin.L.LogInfo(nextMp
                 ? "Multiplayer active: Fair mode on by default (can be overridden)."
                 : "Left multiplayer: default Fair mode cleared.");
         }
 
-        if (rankedChanged || prevEffectiveMp != MultiplayerFairActive)
+        if (prevEffectiveMp != MultiplayerFairActive)
             Engine.OnRankedStateChanged();
     }
 }

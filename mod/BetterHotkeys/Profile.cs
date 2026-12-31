@@ -36,11 +36,11 @@ public class Profile
     /// <summary>Keep custom hotkeys, but turn off and lock all extra/unfair features (for multiplayer).</summary>
     public bool FairMode { get; set; } = false;
 
-    /// <summary>True when Fair mode is active (turned on by the player, defaulted by Multiplayer, or enforced by Ranked).</summary>
-    internal bool EffectiveFair => !Disabled && (FairMode || RankedGuard.Active || RankedGuard.MultiplayerFairActive);
+    /// <summary>True when Fair mode is active (turned on by the player, or defaulted by Multiplayer/Ranked).</summary>
+    internal bool EffectiveFair => !Disabled && (FairMode || RankedGuard.MultiplayerFairActive);
 
-    /// <summary>True when extra/unfair features are switched off (Fair mode, Multiplayer default, Ranked enforcement, or Disabled).</summary>
-    internal bool UnfairOff => Disabled || FairMode || RankedGuard.Active || RankedGuard.MultiplayerFairActive;
+    /// <summary>True when extra/unfair features are switched off (Fair mode, Multiplayer/Ranked default, or Disabled).</summary>
+    internal bool UnfairOff => Disabled || FairMode || RankedGuard.MultiplayerFairActive;
 
     /// <summary>Holding this modifier while pressing an ability hotkey toggles that ability's auto-cast.
     /// "Alt", "Ctrl" or "Shift"; empty (default) disables the feature.</summary>

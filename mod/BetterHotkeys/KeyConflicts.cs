@@ -114,6 +114,9 @@ internal static class KeyConflicts
             .Select(k => (k, chords: Chords(p, k), mine: p.GameActionKeys.ContainsKey(k.Path) || p.GameActionKeys.ContainsKey(k.Action)))
             .ToList();
         foreach (var family in slots.GroupBy(s => s.k.Map + "/" + SlotFamily(s.k.Action)))
+        {
+            // Building upgrade places (Structure_Skill_0/1/2...) intentionally accept the same key to queue upgrades one by one.
+            if (family.Key.EndsWith("/Structure_Skill_", StringComparison.OrdinalIgnoreCase)) continue;
             foreach (var same in family.SelectMany(s => s.chords.Select(ch => (ch, s))).GroupBy(t => t.ch))
             {
                 var members = same.Select(t => t.s).ToList();
@@ -123,6 +126,7 @@ internal static class KeyConflicts
                     c.Items.Add((m.k.Name, "game:" + m.k.Path));
                 result.Add(c);
             }
+        }
         return result;
     }
 }
