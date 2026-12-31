@@ -1,0 +1,141 @@
+{
+  "name": "reset_confirm",
+  "description": "Clicking Reset opens a confirmation dialog; No keeps all settings intact; Yes resets every profile setting (keys, overrides, plans, modes, defaults) back to default.",
+  "order": 78,
+  "profile": {
+    "FairMode": false,
+    "QuickCast": true,
+    "QuickAttackMove": true,
+    "BuildingsBar": true,
+    "BuildingSelection": "All",
+    "AbilityMulticast": "Closest",
+    "ControlGroupMode": "Several",
+    "DeployReserveAtCursor": true,
+    "BoxSelectSkipsBuilders": true,
+    "SelectAllArmy": "F8",
+    "AutoCastToggleModifier": "Alt",
+    "AutoCastByDefault": [
+      "_reinforcement"
+    ],
+    "GameActionKeys": {
+      "Gameplay/SelectHq": "F7"
+    },
+    "Units": {
+      "unit_adm_skivanguard_radium_default": {
+        "abi_adm_general_unit_reinforcement": {
+          "Key": "K"
+        }
+      }
+    },
+    "UpgradePlans": {
+      "unit_adm_skivanguard_radium_default": [
+        "upg_adm_skivanguard_moremodels"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open global tab with customized profile"
+    },
+    {
+      "do": "assert",
+      "label": "customized settings are visible before reset",
+      "what": "uiText",
+      "contains": [
+        "F8",
+        "F7",
+        "All, spread orders",
+        "Several per unit"
+      ]
+    },
+    {
+      "do": "editor",
+      "click": "button|Reset",
+      "label": "click Reset to open confirmation dialog"
+    },
+    {
+      "do": "assert",
+      "label": "confirmation dialog shows warning and Yes / No",
+      "what": "uiText",
+      "contains": [
+        "RESET SETTINGS",
+        "Resets all settings to default. Are you sure ?",
+        "Yes",
+        "No"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "reset_confirm_popup"
+    },
+    {
+      "do": "editor",
+      "click": "button|ConfirmResetNo",
+      "label": "click No to cancel reset"
+    },
+    {
+      "do": "assert",
+      "label": "dialog closed and settings preserved",
+      "what": "uiText",
+      "contains": [
+        "F8",
+        "F7",
+        "All, spread orders",
+        "Several per unit"
+      ],
+      "lacks": [
+        "Resets all settings to default. Are you sure ?"
+      ]
+    },
+    {
+      "do": "editor",
+      "click": "button|Reset",
+      "label": "click Reset again"
+    },
+    {
+      "do": "editor",
+      "click": "button|ConfirmResetYes",
+      "label": "click Yes to confirm reset"
+    },
+    {
+      "do": "assert",
+      "label": "all global settings reverted to default",
+      "what": "uiText",
+      "contains": [
+        "One at a time",
+        "One per unit",
+        "Game default"
+      ],
+      "lacks": [
+        "Resets all settings to default. Are you sure ?",
+        "Fair mode — keys only",
+        "All, spread orders",
+        "Several per unit",
+        "Closest unit",
+        "F8",
+        "F7"
+      ]
+    },
+    {
+      "do": "assert",
+      "label": "log records reset",
+      "what": "log",
+      "contains": "Editor: all settings reset to default."
+    },
+    {
+      "do": "editor",
+      "unit": "unit_adm_skivanguard_radium_default",
+      "slot": "Order_Slot_1",
+      "label": "unit override and upgrade plan are cleared",
+      "contains": [
+        "plan []"
+      ]
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ]
+}

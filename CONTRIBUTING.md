@@ -8,7 +8,7 @@ Read the [player guide](mod/BetterHotkeys/README.md) for what the mod does and t
 
 1. Install Dawn of War IV and the [BepInEx Pack for Dawn of War 4](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2), then start the game once. BepInEx needs to create `BepInEx/core` and the generated `BepInEx/interop` assemblies.
 2. Install the .NET 8 SDK. The projects target `net6.0`.
-3. Run `tools/run_tests.sh` only after reading [the test harness guide](mod/BetterHotkeys.Tests/README.md). It is a Linux/Steam/Proton script and it takes over the game process.
+3. Run `tools/run_tests.sh` only after reading [the test harness guide](mod/BetterHotkeys.Tests/README.md). It is a Linux/Steam/Proton script and it takes over the game process; with `--headless` it uses a private copy without a window instead.
 
 The mod build and the release command are in the [root README](README.md#build). On Windows the plugin builds; the automated harness has not been adapted for Windows. Changes that make the harness portable are welcome.
 

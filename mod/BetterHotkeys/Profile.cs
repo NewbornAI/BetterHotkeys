@@ -30,6 +30,18 @@ public enum SeveralUnitsMode { Default, Single, All, Closest }
 
 public class Profile
 {
+    /// <summary>Switch the mod off completely (base game hotkeys only; the editor still opens).</summary>
+    public bool Disabled { get; set; } = false;
+
+    /// <summary>Keep custom hotkeys, but turn off and lock all extra/unfair features (for multiplayer).</summary>
+    public bool FairMode { get; set; } = false;
+
+    /// <summary>True when Fair mode is active (turned on by the player, defaulted by Multiplayer, or enforced by Ranked).</summary>
+    internal bool EffectiveFair => !Disabled && (FairMode || RankedGuard.Active || RankedGuard.MultiplayerFairActive);
+
+    /// <summary>True when extra/unfair features are switched off (Fair mode, Multiplayer default, Ranked enforcement, or Disabled).</summary>
+    internal bool UnfairOff => Disabled || FairMode || RankedGuard.Active || RankedGuard.MultiplayerFairActive;
+
     /// <summary>Holding this modifier while pressing an ability hotkey toggles that ability's auto-cast.
     /// "Alt", "Ctrl" or "Shift"; empty (default) disables the feature.</summary>
     public string AutoCastToggleModifier { get; set; } = "";
@@ -303,6 +315,7 @@ public class Profile
 
     public bool AutoCastDefault(string unitId, string abilityId)
     {
+        if (UnfairOff) return false;
         var (us, a) = Settings(unitId, abilityId);
         if (us?.AutoCastByDefault != null) return us.AutoCastByDefault.Value;
         if (a?.AutoCastByDefault != null) return a.AutoCastByDefault.Value;
@@ -314,12 +327,14 @@ public class Profile
 
     public bool QuickCastFor(string unitId, string abilityId)
     {
+        if (UnfairOff) return false;
         var (us, a) = Settings(unitId, abilityId);
         return us?.QuickCast ?? a?.QuickCast ?? QuickCast;
     }
 
     public SeveralUnitsMode SeveralUnitsFor(string unitId, string abilityId)
     {
+        if (UnfairOff) return SeveralUnitsMode.Default;
         var (us, a) = Settings(unitId, abilityId);
         return ParseMode(us?.SeveralUnits) ?? ParseMode(a?.SeveralUnits) ?? ParseMode(AbilityMulticast) ?? SeveralUnitsMode.Default;
     }
@@ -329,6 +344,7 @@ public class Profile
     {
         get
         {
+            if (UnfairOff) return false;
             static bool On(string s) => ParseMode(s) is { } m && m != SeveralUnitsMode.Default;
             if (On(AbilityMulticast)) return true;
             foreach (var a in Abilities.Values) if (On(a?.SeveralUnits)) return true;

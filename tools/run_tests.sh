@@ -17,6 +17,12 @@
 # running one (about 3 s of loading). MISSION_SWITCH=menu goes through the main menu instead (about 60 s), as
 # before. --all adds specs/isolated/*.json to the default set.
 #
+# --headless: no window and no graphics, in a private copy of the game (tools/headless.sh); the installed game and the
+# player's files aren't used. The game is closed at the end (--keep leaves it running for the next headless call).
+# Specs with "needsGraphics": true are skipped and listed; there are no screenshots.
+# --part 1/2, --part 2/2: only that half of the specs, in a copy of its own, so both can run at the same time:
+#   tools/run_tests.sh --headless --all --part 1/2 & tools/run_tests.sh --headless --all --part 2/2 & wait
+#
 # FAIL_PATCHES="Patch_X,Patch_Y" tools/run_tests.sh specs/patch_failure/... : the installation of these Harmony patch
 # classes fails, as after a game update. Always a launch of its own, and the game is closed at the end of the call.
 #
@@ -38,8 +44,31 @@
 # touches nothing, kills nothing. It only kills game processes it launched itself (recorded in the session).
 set -uo pipefail
 
+# --headless and --part decide which game everything below is about.
+HEADLESS=0; PART=1; PARTS=1; KEEP=0
+args=()
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --headless) HEADLESS=1 ;;
+        --keep) KEEP=1 ;;
+        --part) [[ "${2:-}" =~ ^([1-9])/([1-9])$ ]] && [ "${BASH_REMATCH[1]}" -le "${BASH_REMATCH[2]}" ] || { echo "run_tests: --part needs something like 1/2" >&2; exit 2; }
+                PART="${BASH_REMATCH[1]}"; PARTS="${BASH_REMATCH[2]}"; shift ;;
+        *) args+=("$1") ;;
+    esac
+    shift
+done
+set -- ${args[@]+"${args[@]}"}
+[ "$PARTS" -eq 1 ] || [ "$HEADLESS" -eq 1 ] || { echo "run_tests: --part only works with --headless" >&2; exit 2; }
+
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 GAME="${GAME_DIR:-$HOME/.local/share/Steam/steamapps/common/DawnOfWar4/DawnOfWar4}"
+APPID=2272360
+die() { echo "run_tests: $*" >&2; exit 2; }
+if [ $HEADLESS -eq 1 ]; then
+    COPY_NAME="$PART"
+    . "$REPO/tools/headless.sh"
+    GAME="$COPY/game/$(basename "$PLAYER_GAME")"
+fi
 BEP="$GAME/BepInEx"
 PLUGINS="$BEP/plugins"
 TESTDIR="$BEP/config/BetterHotkeys.Tests"
@@ -47,7 +76,6 @@ MODCFG_DIR="$BEP/config/BetterHotkeys"
 MODCFG="$BEP/config/dow4.betterhotkeys.cfg"
 CONFIG_DAT="$GAME/../Config/config.dat"
 DOTNET="${DOTNET:-$HOME/.dotnet/dotnet}"
-APPID=2272360
 TIMEOUT="${RUN_TIMEOUT:-1500}"   # per mission, seconds, launch included
 IDLE_QUIT="${IDLE_QUIT:-1800}"   # an idle harness game quits after this many seconds (0: never)
 FAIL_PATCHES="${FAIL_PATCHES:-}"  # test host: patch classes whose installation must fail
@@ -56,19 +84,23 @@ LOAD_RETRIES="${LOAD_RETRIES:-2}" # relaunches when the game dies before the tes
 SPECS_DIR="$REPO/mod/BetterHotkeys.Tests/specs"
 OUT_ROOT="$REPO/mod/BetterHotkeys.Tests/results"
 SESSION="${XDG_CACHE_HOME:-$HOME/.cache}/bh_tests_session"
+BUILD_LOCK="$SESSION.build.lock"
+[ $HEADLESS -eq 1 ] && SESSION="$SESSION-headless-$PART"
 MOD_DLL="$REPO/mod/BetterHotkeys/bin/Release/net6.0/BetterHotkeys.dll"
 TEST_DLL="$REPO/mod/BetterHotkeys.Tests/bin/Release/net6.0/BetterHotkeys.Tests.dll"
 HOST_DLL="$REPO/mod/BetterHotkeys.TestHost/bin/Release/net6.0/BetterHotkeys.TestHost.dll"
 HOSTDIR="$TESTDIR/host"
 
-die() { echo "run_tests: $*" >&2; exit 2; }
 sum() { [ -e "$1" ] && sha256sum "$1" | cut -d' ' -f1 || echo absent; }
 
 # Game processes (the exe under Proton and its Steam/Proton wrappers), not shells whose command line mentions it.
 game_pids() {
     local p
+    if [ $HEADLESS -eq 1 ]; then copy_pids; return; fi
     for p in $(pgrep -f 'DawnOfWar4\.exe'); do
         case "$(cat /proc/$p/comm 2>/dev/null)" in bash|sh|dash|zsh|grep|pgrep|timeout|tail|sed|"") continue ;; esac
+        # A headless game is neither the player's nor this session's.
+        grep -qszE "^(STEAM_COMPAT_DATA_PATH|WINEPREFIX)=${HEADLESS_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/bh_headless}/" "/proc/$p/environ" && continue
         echo "$p"
     done
 }
@@ -89,7 +121,7 @@ harness_alive() { [ "$(heartbeat | cut -d' ' -f1)" -lt 15 ] 2>/dev/null; }
 
 session_start() {
     mkdir -p "$SESSION"
-    if [ -d "$MODCFG_DIR" ]; then
+    if [ $HEADLESS -eq 0 ] && [ -d "$MODCFG_DIR" ]; then # a copy has no profile of the player's
         local keep="${XDG_CACHE_HOME:-$HOME/.cache}/bh_tests_backups"
         mkdir -p "$keep" && tar -C "$BEP/config" -cf "$keep/$(date +%Y%m%d-%H%M%S).tar" BetterHotkeys
         ls -1t "$keep"/*.tar 2>/dev/null | tail -n +11 | xargs -r rm -f
@@ -117,15 +149,18 @@ session_end() {
     local bad=0
     [ "$(sum "$CONFIG_DAT")" = "$CONFIG_DAT_SUM" ] || { echo "run_tests: ERROR config.dat changed!" >&2; bad=1; }
     # Tests never write the player's profile: a change is theirs (edited in the left-running game), kept.
-    [ "$(sum "$MODCFG_DIR/profile.json")" = "$PROFILE_SUM" ] || echo "== profile.json changed during the session (editor changes): kept. Copy from the session start in ~/.cache/bh_tests_backups."
+    [ $HEADLESS -eq 1 ] || [ "$(sum "$MODCFG_DIR/profile.json")" = "$PROFILE_SUM" ] || echo "== profile.json changed during the session (editor changes): kept. Copy from the session start in ~/.cache/bh_tests_backups."
     [ "$(sum "$MODCFG")" = "$CFG_SUM" ] || { echo "run_tests: ERROR cfg differs after restore" >&2; bad=1; }
     rm -rf "$SESSION"
-    [ $bad -eq 0 ] && echo "== Session ended: game closed, test plugin removed, cfg and log restored, profile kept, config.dat unchanged."
+    if [ $bad -ne 0 ]; then :
+    elif [ $HEADLESS -eq 1 ]; then echo "== Session ended: headless game closed."
+    else echo "== Session ended: game closed, test plugin removed, cfg and log restored, profile kept, config.dat unchanged."; fi
     return $bad
 }
 
 # Stop our harness game: a quit request, then (only our recorded pids) kill.
 stop_our_game() {
+    if [ $HEADLESS -eq 1 ]; then stop_headless; return; fi
     if harness_alive; then
         printf '{"Id":"quit-%s","Quit":true}\n' "$(date +%s%N)" > "$TESTDIR/run.json.tmp" && mv "$TESTDIR/run.json.tmp" "$TESTDIR/run.json"
         for _ in $(seq 1 30); do [ -z "$(game_pids)" ] && break; sleep 2; done
@@ -169,6 +204,12 @@ if ! flock -n 9; then
     flock 9
 fi
 
+if [ $HEADLESS -eq 1 ] && [ "${1:-}" != "--stop" ] && ! copy_is_current; then
+    [ -n "$(game_pids)" ] && stop_our_game
+    # Its files are replaced as a whole: nothing of an older session is left to restore.
+    rm -rf "$SESSION"
+    make_copy || die "couldn't make the game copy"
+fi
 [ -d "$BEP" ] || die "BepInEx not found in $GAME"
 [ -f "$CONFIG_DAT" ] || die "config.dat not found at $CONFIG_DAT"
 
@@ -177,6 +218,7 @@ running="$(game_pids)"
 ours=0
 if [ -n "$running" ]; then
     if [ -d "$SESSION" ] && harness_alive; then ours=1
+    elif [ $HEADLESS -eq 1 ]; then echo "== Stopping a headless game that no longer answers"; stop_our_game; [ -d "$SESSION" ] && session_end
     else die "Dawn of War IV is running (pid $(echo $running)) without the test harness: that is the player's game. Not touching anything."; fi
 elif [ -d "$SESSION" ]; then
     echo "run_tests: a previous session wasn't closed (game gone): restoring it first."
@@ -189,10 +231,10 @@ if [ "${1:-}" = "--stop" ]; then
     session_end; exit $?
 fi
 QUIT=0
+[ $HEADLESS -eq 1 ] && [ $KEEP -eq 0 ] && QUIT=1
 ALL=0
 while [ $# -gt 0 ]; do
     case "$1" in
-        --keep) shift ;;
         --quit) QUIT=1; shift ;;
         --all) ALL=1; shift ;;
         *) break ;;
@@ -212,15 +254,34 @@ else
     done
 fi
 [ ${#specs[@]} -gt 0 ] || die "no specs"
+if [ $HEADLESS -eq 1 ]; then
+    mine=(); skipped=(); n=0
+    for f in "${specs[@]}"; do
+        if grep -qE '^  "needsGraphics": *true' "$f"; then skipped+=("$(basename "$f" .json)"); continue; fi
+        [ $(( n % PARTS )) -eq $(( PART - 1 )) ] && mine+=("$f")
+        n=$((n + 1))
+    done
+    [ ${#skipped[@]} -gt 0 ] && echo "== SKIPPED, they need graphics (run them without --headless): ${skipped[*]}"
+    [ ${#mine[@]} -gt 0 ] || die "no spec left for a headless run"
+    specs=("${mine[@]}")
+    headless_check
+fi
 
 echo "== Building"
+exec 8>"$BUILD_LOCK"; flock 8 # two parts build the same files
 log="$(mktemp)"
 for proj in BetterHotkeys.Tests/BetterHotkeys.Tests.csproj BetterHotkeys.TestHost/BetterHotkeys.TestHost.csproj; do
-    "$DOTNET" build -c Release "$REPO/mod/$proj" -v q -nologo >"$log" 2>&1 9>&- \
+    "$DOTNET" build -c Release "$REPO/mod/$proj" -v q -nologo >"$log" 2>&1 8>&- 9>&- \
         || { cat "$log"; rm -f "$log"; die "build failed ($proj)"; }
 done
 rm -f "$log"
 [ -f "$MOD_DLL" ] && [ -f "$TEST_DLL" ] && [ -f "$HOST_DLL" ] || die "build outputs missing"
+if [ $HEADLESS -eq 1 ]; then # this run's own builds: the other part may build again
+    builds="$SESSION.builds"; rm -rf "$builds"; mkdir -p "$builds"
+    for f in "$MOD_DLL" "$TEST_DLL" "$HOST_DLL"; do cp "$f" "$builds/"; [ -f "${f%.dll}.pdb" ] && cp "${f%.dll}.pdb" "$builds/"; done
+    MOD_DLL="$builds/$(basename "$MOD_DLL")"; TEST_DLL="$builds/$(basename "$TEST_DLL")"; HOST_DLL="$builds/$(basename "$HOST_DLL")"
+fi
+exec 8>&-
 
 # --- reuse our game, or (re)launch ---
 if [ -n "$FAIL_PATCHES" ]; then
@@ -270,6 +331,8 @@ if [ $ours -eq 0 ]; then
 fi
 
 id="$(date +%Y%m%d-%H%M%S)"
+[ $HEADLESS -eq 1 ] && id="$id-headless"
+[ $PARTS -gt 1 ] && id="$id-$PART"
 out="$OUT_ROOT/$id"
 mkdir -p "$out"
 MDIR="$(mktemp -d)"
@@ -322,8 +385,13 @@ printf '%s\n' "${missions[@]}" | while read -r nn label names; do echo "   missi
 PLAYER_PROFILE_BEFORE="$(sum "$MODCFG_DIR/profile.json")"
 
 launch_game() {
-    echo "   launching Dawn of War IV through Steam (it takes over the screen)..."
-    steam -applaunch "$APPID" >/dev/null 2>&1 &
+    if [ $HEADLESS -eq 1 ]; then
+        echo "   launching a private copy of Dawn of War IV without a window..."
+        start_headless
+    else
+        echo "   launching Dawn of War IV through Steam (it takes over the screen)..."
+        steam -applaunch "$APPID" >/dev/null 2>&1 &
+    fi
     local t0; t0=$(date +%s)
     while [ -z "$(game_pids)" ] && [ $(( $(date +%s) - t0 )) -lt 180 ]; do sleep 2; done
     pids="$(game_pids | tr '\n' ' ')"
@@ -374,6 +442,10 @@ for m in "${missions[@]}"; do
             # Once the harness runs, the host is loaded: plugins back to the player's set at once.
             if [ $removed -eq 0 ] && harness_alive; then [ -f "$PLUGINS/BetterHotkeys.TestHost.dll" ] && uninstall_host; removed=1; fi
             if [ -f "$TESTDIR/summary-$mid.txt" ]; then status=done; break; fi
+            if [ -f "$TESTDIR/fatal.txt" ]; then
+                echo "run_tests: the test host refuses to run tests:" >&2; head -5 "$TESTDIR/fatal.txt" >&2
+                stop_our_game; [ -z "$(game_pids)" ] && session_end; exit 2
+            fi
             [ -z "$(game_pids)" ] && { status=exited; break; }
             sleep 2
         done
@@ -393,7 +465,8 @@ for m in "${missions[@]}"; do
     done
     cp "$TESTDIR/results-$mid.json" "$mout/results.json" 2>/dev/null
     cp "$TESTDIR/summary-$mid.txt" "$mout/summary.txt" 2>/dev/null
-    for f in "$TESTDIR"/shot-*.png; do [ -f "$f" ] && mv "$f" "$mout/"; done
+    if [ $HEADLESS -eq 1 ]; then rm -f "$TESTDIR"/shot-*.png # nothing is drawn: blank pictures
+    else for f in "$TESTDIR"/shot-*.png; do [ -f "$f" ] && mv "$f" "$mout/"; done; fi
     if [ -f "$mout/summary.txt" ]; then
         first="$(head -1 "$mout/summary.txt")"
         head -1 "$mout/summary.txt" | grep -q '^PASSED' || rc=1
@@ -411,6 +484,14 @@ for m in "${missions[@]}"; do
         cp "$BEP/LogOutput.log" "$mout/LogOutput.log" 2>/dev/null
         # A harness that is still running but never answered (timeout) gets the next mission anyway.
     fi
+    if [ $HEADLESS -eq 1 ] && [ "$m" != "${missions[-1]}" ]; then
+        mb="$(memory_mb $(pgrep '^DawnOfWar4' | grep -xF "$(copy_pids)"))"
+        if [ "$mb" -gt $(( RESTART_GB * 1024 )) ]; then
+            echo "   the game has grown to $mb MB: starting it again for the next mission"
+            cp "$BEP/LogOutput.log" "$out/LogOutput-launch$launches.log" 2>/dev/null
+            stop_our_game
+        fi
+    fi
 done
 cp "$BEP/LogOutput.log" "$out/LogOutput.log" 2>/dev/null
 
@@ -427,12 +508,12 @@ if [ "$nmis" -gt 1 ]; then
 fi
 if [ "$nmis" -gt 1 ]; then head -$(( nmis + 1 )) "$out/summary.txt"; else cat "$out/summary.txt" 2>/dev/null; fi
 grep -q "Patches applied more than once" "$out/LogOutput.log" 2>/dev/null && echo "   WARNING: an old build's Harmony patches survived a reload (see the log)"
-[ "$(sum "$MODCFG_DIR/profile.json")" = "$PLAYER_PROFILE_BEFORE" ] ||
+[ $HEADLESS -eq 1 ] || [ "$(sum "$MODCFG_DIR/profile.json")" = "$PLAYER_PROFILE_BEFORE" ] ||
     echo "== WARNING: the player's profile.json changed during this run (tests must use BetterHotkeys.Tests/profile)."
 echo "   results: $out ($(( $(date +%s) - start )) s, $([ $launches -gt 0 ] && echo "$launches launch(es)$([ $crashes_total -gt 0 ] && echo ", $crashes_total load crash(es) retried")" || echo "no launch: reused the game"))"
 
 if [ $QUIT -eq 0 ] && [ -n "$(game_pids)" ] && harness_alive; then
-    echo "== Game left running (harness idle; it quits by itself after ${IDLE_QUIT} s idle). Close it with tools/run_tests.sh --stop"
+    echo "== Game left running (harness idle; it quits by itself after ${IDLE_QUIT} s idle). Close it with tools/run_tests.sh $([ $HEADLESS -eq 1 ] && echo "--headless --part $PART/$PARTS ")--stop"
     exit $rc
 fi
 stop_our_game

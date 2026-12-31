@@ -29,7 +29,7 @@ namespace BetterHotkeys;
 public class Plugin : BasePlugin
 {
     public const string Guid = "dow4.betterhotkeys";
-    public const string Version = "1.5";
+    public const string Version = "1.6";
     internal static ManualLogSource L;
     internal static ConfigEntry<bool> EngineEnabled;
     internal static ConfigEntry<bool> DebugLog;
@@ -49,9 +49,9 @@ public class Plugin : BasePlugin
     /// test what the mod does after a game update breaks one.</summary>
     public static string HostFailPatches;
 
-    /// <summary>The mod handles the command card's keys: the setting is on, and the game's own handlers are patched
-    /// (without that, a key would fire both).</summary>
-    internal static bool EngineOn => EngineEnabled.Value && Patches.HotkeyHandlers;
+    /// <summary>The mod handles the command card's keys: the setting is on, the mod is not disabled, and the game's
+    /// own handlers are patched (without that, a key would fire both).</summary>
+    internal static bool EngineOn => EngineEnabled.Value && Patches.HotkeyHandlers && !(Engine.Profile?.Disabled ?? false);
 
     public override void Load()
     {
@@ -145,6 +145,7 @@ internal static class GameState
         GalleryPicks.ResetBattle();
         UpgradePlans.ResetBattle();
         GameActions.ResetBattle();
+        RankedGuard.OnBattleChanged(ptr != IntPtr.Zero);
         Plugin.Dbg(ptr == IntPtr.Zero ? "Battle ended: per-battle state reset." : "New battle: per-battle state reset.");
     }
 
@@ -191,7 +192,7 @@ internal static class GameState
 
     internal static void ApplyAutoCastDefault(int entityId, KingArt.BattleLib.Abilities.AbilityType type, string identifier, bool isAuto)
     {
-        if (Battle.Instance == null || string.IsNullOrEmpty(identifier)) return;
+        if (Engine.Profile.UnfairOff || Battle.Instance == null || string.IsNullOrEmpty(identifier)) return;
         var unitId = EntityIdentifier(entityId);
         if (string.IsNullOrEmpty(unitId)) return;
         if (!Engine.Profile.AutoCastDefault(unitId, identifier)) return;
@@ -252,7 +253,7 @@ internal static class GameState
     /// ability actor exists, even a squad whose card has never been shown.</summary>
     internal static void AutoCastDefaultsTick()
     {
-        if (Battle.Instance == null || BattleView == null) return;
+        if (Engine.Profile.UnfairOff || Battle.Instance == null || BattleView == null) return;
         SendAutoCastDefaults();
         var now = Time.unscaledTime;
         if (now < _autoCastScan) return;
@@ -622,7 +623,7 @@ public class HotkeyRunner : MonoBehaviour
             var kb = Keyboard.current;
             if (kb == null) return;
             // The editor works everywhere (main menu included); everything else only in battle.
-            BuildingsBar.Show(!Editor.Visible);
+            BuildingsBar.Show(!Editor.Visible && !Engine.Profile.UnfairOff);
             if (Editor.Visible) { ModifierGuard.Release(); QuickCast.Update(); Editor.OnKeys(kb); Part("editor"); return; }
             Editor.AfterClose(kb);
             if (Editor.HoldingInput) return; // the keys that closed the editor are still down
@@ -632,6 +633,13 @@ public class HotkeyRunner : MonoBehaviour
             var typing = TextInput.Update();
             if (!typing) Editor.CheckOpenKey(kb);
             Part("editor"); // opening it takes long
+            if (Engine.Profile.Disabled)
+            {
+                ModifierGuard.Release();
+                QuickCast.Update();
+                if (Battle.Instance == null) { UnitCatalog.WarmUp(); Part("unit catalog"); }
+                return;
+            }
             if (Battle.Instance == null || GameState.Selection == null || GameState.BattleManager == null)
             {
                 ModifierGuard.Release();

@@ -1,0 +1,139 @@
+{
+  "name": "locale_fr_fr",
+  "description": "With the game really in French, every setting of the editor's Global tab is in French: the mod's own texts and the terms it takes from the game. The editor has no language setting of its own.",
+  "order": 77,
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectIdleBuilders": ""
+  },
+  "steps": [
+    {
+      "do": "language",
+      "value": "fr-FR",
+      "after": 3
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "editor in French"
+    },
+    {
+      "do": "assert",
+      "label": "the mod's own texts are translated",
+      "what": "uiText",
+      "contains": [
+        "GÉNÉRAL",
+        "Fermer",
+        "Raccourcis du mod",
+        "Ouvrir cet éditeur",
+        "Lancement rapide par défaut",
+        "Journal détaillé",
+        "Équitable",
+        "Désactiver",
+        "Sélectionner une structure"
+      ]
+    },
+    {
+      "do": "assert",
+      "label": "no English mod text",
+      "what": "uiText",
+      "lacks": [
+        "關閉",
+        "Open this editor",
+        "Quick-cast by default",
+        "Detailed log",
+        "Building keys select",
+        "One at a time",
+        "All, spread orders",
+        "Buildings bar",
+        "Ability multicast",
+        "Game default",
+        "Closest unit",
+        "Control groups:",
+        "One per unit",
+        "Several per unit",
+        "Deploy reserve",
+        "Box select",
+        "Idle builder",
+        "one per press",
+        "repair-capable",
+        "Keyboard layout",
+        "Auto-cast",
+        "Quick-cast",
+        "Buy upgrade plan",
+        "stance",
+        "Select all army",
+        "Remove from control group",
+        "Mod hotkeys",
+        "Mod modifiers",
+        "Defaults"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "locale_fr_fr_global"
+    },
+    {
+      "do": "assert",
+      "label": "every setting of the tab is translated",
+      "what": "uiText",
+      "contains": [
+        "Touches de bâtiments",
+        "Un à la fois",
+        "Barre des bâtiments",
+        "Lancement multiple",
+        "Sélection cadre sans bâtisseurs"
+      ]
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Building keys select"
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Ability multicast"
+    },
+    {
+      "do": "assert",
+      "label": "their other values too",
+      "what": "uiText",
+      "contains": [
+        "Tous, répartir les ordres",
+        "Unité la plus proche"
+      ],
+      "lacks": [
+        "One at a time",
+        "All, spread orders",
+        "Game default",
+        "Closest unit"
+      ]
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Building keys select"
+    },
+    {
+      "do": "editor",
+      "click": "toggle|Ability multicast"
+    },
+    {
+      "do": "editor",
+      "unit": "unit_adm_skivanguard_radium_default",
+      "slot": "Order_Slot_1",
+      "label": "unit tab in French"
+    },
+    {
+      "do": "screenshot",
+      "name": "locale_fr_fr_unit"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "language",
+      "value": "en-GB",
+      "after": 3
+    }
+  ]
+}

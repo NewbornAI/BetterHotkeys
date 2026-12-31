@@ -28,6 +28,7 @@ public static class GlobalHotkeys
     /// <summary>Chords of the mod's own global hotkeys, for the conflict checker.</summary>
     public static IEnumerable<(string name, Chord chord)> All()
     {
+        if (Engine.Profile.UnfairOff) yield break;
         Parse();
         yield return ("BetterHotkeys/SelectIdleBuilders", _idle);
         yield return ("BetterHotkeys/SelectAllArmy", _army);
@@ -49,6 +50,7 @@ public static class GlobalHotkeys
             foreach (var item in All()) yield return item;
             yield break;
         }
+        if (p.UnfairOff) yield break;
         yield return ("BetterHotkeys/SelectIdleBuilders", Chord.Parse(p.SelectIdleBuilders));
         yield return ("BetterHotkeys/SelectAllArmy", Chord.Parse(p.SelectAllArmy));
         yield return ("BetterHotkeys/DeployFirstReserve", Chord.Parse(p.DeployFirstReserve));
@@ -116,6 +118,7 @@ public static class GlobalHotkeys
 
     public static void OnKeys(Keyboard kb)
     {
+        if (Engine.Profile.UnfairOff) return;
         Parse();
         // A card button with an override (or a Shared key) takes a mod key while its unit is selected.
         bool Fire(Chord c) => c.PressedExactly(kb) && !Engine.CardTakes(c);
@@ -135,6 +138,7 @@ public static class GlobalHotkeys
     /// <summary>Every frame in battle, also while typing.</summary>
     public static void Tick()
     {
+        if (Engine.Profile.UnfairOff) return;
         UpgradePlans.Tick();
         BoxSelect.Tick();
     }

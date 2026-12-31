@@ -50,6 +50,7 @@ internal static class KeyConflicts
     public static List<KeyConflict> Global(Profile p)
     {
         var result = new List<KeyConflict>();
+        if (p.Disabled) return result;
         var mods = GlobalHotkeys.All(p).Where(m => m.chord.Valid).ToList();
         foreach (var g in mods.GroupBy(m => m.chord).Where(g => g.Count() > 1))
         {

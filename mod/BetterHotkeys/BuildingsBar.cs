@@ -57,7 +57,7 @@ public static class BuildingsBar
     {
         if (Time.unscaledTime < _next) return;
         _next = Time.unscaledTime + 0.25f;
-        if (!Engine.Profile.BuildingsBar) { if (_root != null) ResetBattle(); return; }
+        if (Engine.Profile.UnfairOff || !Engine.Profile.BuildingsBar) { if (_root != null) ResetBattle(); return; }
         var tiles = Read();
         // Redrawn when a tile changes; the progress bars alone only move.
         var text = string.Join(" | ", tiles.Select(t => $"{(t.Selected ? "*" : "")}{t.Type} x{t.Ids.Count} ({string.Join(",", t.Ids)}){(t.Making.Count > 0 ? $" {t.Making.Count} at work" : "")}"));

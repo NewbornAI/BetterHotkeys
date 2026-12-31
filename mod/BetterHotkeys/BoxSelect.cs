@@ -28,7 +28,7 @@ public static class BoxSelect
     /// <summary>Every frame in battle.</summary>
     internal static void Tick()
     {
-        if (!Engine.Profile.BoxSelectSkipsBuilders) { _down = false; _watchUntil = 0; return; }
+        if (Engine.Profile.UnfairOff || !Engine.Profile.BoxSelectSkipsBuilders) { _down = false; _watchUntil = 0; return; }
         var m = Mouse.current;
         if (m == null) return;
         var now = UnityEngine.Time.realtimeSinceStartup;

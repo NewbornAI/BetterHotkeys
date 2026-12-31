@@ -67,7 +67,7 @@ public static class Groups
     /// <summary>Returns true when the call was an auto-add (skip the game's method).</summary>
     internal static bool TryAutoAdd(SelectionManager sm, int groupId, string from)
     {
-        if (!ModifiersHeld(Engine.Profile.AutoAddToGroupModifier)) return false;
+        if (Engine.Profile.UnfairOff || !ModifiersHeld(Engine.Profile.AutoAddToGroupModifier)) return false;
         if (groupId == _lastAutoAddGroup && Time.unscaledTime - _lastAutoAdd < 0.5f) return true;
         _lastAutoAdd = Time.unscaledTime;
         _lastAutoAddGroup = groupId;
@@ -106,6 +106,7 @@ public static class Groups
     /// <summary>Creating a group anew (not appending, not an auto-add) ends its auto-add.</summary>
     internal static void EndAutoAdd(SelectionManager sm, int groupId)
     {
+        if (Engine.Profile.UnfairOff) return;
         var groups = Engine.Profile.AutoGroups;
         var key = groupId.ToString();
         var faction = FactionPlayed(SelectedTypes(sm));
@@ -171,6 +172,7 @@ public static class Groups
     /// (once more each time they come back from the reserve).</summary>
     internal static void AutoAddTick()
     {
+        if (Engine.Profile.UnfairOff) return;
         var groups = Engine.Profile.AutoGroups;
         if (groups == null || groups.Count == 0 || Time.unscaledTime < _nextAutoScan) return;
         _nextAutoScan = Time.unscaledTime + 0.5f;
@@ -254,7 +256,7 @@ public static class Groups
     /// <summary>Returns true when the call was turned into a removal (skip the game's method).</summary>
     internal static bool TryRemove(SelectionManager sm, int groupId, string from)
     {
-        if (!RemoveModifierHeld()) return false;
+        if (Engine.Profile.UnfairOff || !RemoveModifierHeld()) return false;
         // The double-tap "focus camera" or a second group callback from the same key press: swallow silently.
         if (groupId == _lastRemovalGroup && Time.unscaledTime - _lastRemoval < 0.5f) return true;
         _lastRemoval = Time.unscaledTime;
@@ -355,7 +357,7 @@ internal static class Patch_AssignToGroup
             if (Groups.TryAutoAdd(__instance, groupId, append ? "append-to-group" : "create-group")) return false;
             if (Groups.TryRemove(__instance, groupId, append ? "append-to-group" : "create-group")) return false;
             if (!append) Groups.EndAutoAdd(__instance, groupId);
-            if (Engine.Profile.SeveralGroups) __state = Groups.SnapshotRaw(__instance);
+            if (!Engine.Profile.UnfairOff && Engine.Profile.SeveralGroups) __state = Groups.SnapshotRaw(__instance);
             Plugin.Dbg($"Assign selection to group {groupId} (append={append}).");
         }
         catch (Exception e) { Plugin.L.LogError(e); }

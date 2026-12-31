@@ -28,7 +28,7 @@ namespace BetterHotkeys.TestHost;
 public class Host : BasePlugin
 {
     public const string Guid = "dow4.betterhotkeys.testhost";
-    private static ManualLogSource L;
+    internal static ManualLogSource L;
     private static string Dir => Path.Combine(Paths.ConfigPath, "BetterHotkeys.Tests");
     private static string HostDir => Path.Combine(Dir, "host");
     private static string _hostHash;
@@ -36,6 +36,7 @@ public class Host : BasePlugin
     private static string _generation;
     private static int _count;
     private static float _nextPoll, _nextErrorLog;
+    private static bool _started;
     private static Action _modTick, _testTick, _modUnload, _testUnload;
     private static Func<bool> _canReload;
     private static readonly List<BasePlugin> Keep = new();
@@ -49,12 +50,30 @@ public class Host : BasePlugin
             return;
         }
         _hostHash = Hash(File.ReadAllBytes(typeof(Host).Assembly.Location));
+        try
+        {
+            ProfileGuard.Install();
+            NoGraphics.Install();
+        }
+        catch (Exception e)
+        {
+            // Without the guard a test could count for the player's profile: no test runs. run_tests.sh reads this file.
+            L.LogError($"Not running any test: {e}");
+            File.WriteAllText(Path.Combine(Dir, "fatal.txt"), e.ToString());
+            return;
+        }
         AddComponent<HostPump>();
         LoadGeneration();
     }
 
     internal static void Tick()
     {
+        if (!_started)
+        {
+            _started = true;
+            if (NoGraphics.On) VirtualInput.Add();
+        }
+        ProfileGuard.Tick(_canReload != null && _canReload());
         if (Time.realtimeSinceStartup >= _nextPoll)
         {
             _nextPoll = Time.realtimeSinceStartup + 1f;

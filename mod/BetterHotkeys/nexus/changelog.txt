@@ -1,3 +1,9 @@
+1.6
+- New: Fair mode and Disable buttons in the editor's Global tab. Fair mode keeps custom hotkeys working while turning off the mod's extra features; Disable turns the mod off completely and restores base game hotkeys. Disabled keys and settings are greyed out across all tabs and show the key that actually works.
+- Multiplayer turns Fair mode on by default (you can override it with the buttons). In Ranked, Fair mode is locked on, though you can still disable the mod completely.
+- Editor: Korean and French localization added alongside Traditional Chinese, using the game's own vocabulary and fonts.
+- Fix: the editor's Reset button now asks for confirmation and actually resets all settings to default.
+
 1.5
 - Fix: the buildings bar was cut off when the game's UI size is Medium or Large. It now follows the UI size, and the size and shape of the screen.
 - The buildings bar now sits on the unit bar's frame, and fades out when the game's HUD slides away (pause menu).

@@ -2,6 +2,7 @@
   "name": "buildings_galleries",
   "description": "Resurrection Galleries with BuildingSelection All: with several selected, a unit is chosen for the active gallery; with Ctrl held, for every selected one.",
   "order": 1,
+  "needsGraphics": true,
   "spot": [
     305,
     -135,

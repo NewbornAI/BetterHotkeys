@@ -147,7 +147,7 @@ public static class BuildMenuKeys
     /// <summary>The key the player gave this item in their faction's build menu (none: its slot key).</summary>
     private static Chord KeyOf(ConstructionItemViewModel vm)
     {
-        if (!Patches.HotkeyHandlers) return default; // the game's slot key would fire too
+        if (!Patches.HotkeyHandlers || (Engine.Profile?.Disabled ?? false)) return default; // the game's slot key would fire too
         var f = Faction();
         var st = Structure(vm);
         if (f == null || st == null) return default;

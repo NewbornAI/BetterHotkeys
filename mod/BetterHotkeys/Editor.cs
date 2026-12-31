@@ -94,6 +94,11 @@ public static class Editor
         try
         {
             if (_capture != null) { Capture(kb); return; }
+            if (_confirmReset)
+            {
+                if (kb.escapeKey.wasPressedThisFrame) { _confirmReset = false; Refresh(); }
+                return;
+            }
             CheckRightClick();
             if (kb.escapeKey.wasPressedThisFrame || OpenChord.PressedExactly(kb))
             {
@@ -130,6 +135,7 @@ public static class Editor
         _atlases = null;
         _font = null;
         _headerFont = null;
+        _fontLang = null;
     }
 
     private static void Show(bool on)
@@ -162,12 +168,14 @@ public static class Editor
                     }
                     catch { /* not in battle */ }
                 }
+                RankedGuard.Sync();
                 Refresh();
                 Plugin.Dbg("Editor opened.");
             }
             else
             {
                 _capture = null;
+                _confirmReset = false;
                 SaveScroll();
                 if (_root != null && !_root.WasCollected) _root.SetActive(false);
                 if (!_unblockOnRelease) BlockGameInput(false);
@@ -179,6 +187,7 @@ public static class Editor
             Plugin.L.LogError($"Editor: {e}");
             _visible = false;
             _capture = null;
+            _confirmReset = false;
             if (_root != null && !_root.WasCollected) _root.SetActive(false);
             BlockGameInput(false);
         }
@@ -408,6 +417,66 @@ public static class Editor
     // The popup's buttons, handled on the left click itself (Capture runs before the UI's click event).
     private static RectTransform _captureClear, _captureCancel, _captureRevertButton;
     private static Action _captureRevert;
+    private static bool _confirmReset;
+
+    /// <summary>Confirmation dialog for Reset (same frame/well/divider UI as CapturePopup): Yes resets every
+    /// setting (profile + editor key + debug log) to default, No / Esc cancels.</summary>
+    private static void ConfirmResetPopup()
+    {
+        var dim = Box(_body, "ConfirmDim", new Color(0f, 0f, 0f, 0.75f));
+        Place(dim, Vector2.zero, Vector2.one, new Vector2(-16, -16), new Vector2(16, 96));
+        dim.GetComponent<Image>().raycastTarget = true;
+        var pop = MenuBg(dim, "ConfirmResetPopup", Panel);
+        Place(pop, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-270, -115), new Vector2(270, 115));
+        Frame(pop, "MAINMENU_DROPDOWN_BOX_atlas", 4.5f, new Color(0.88f, 0.82f, 0.72f, 0.85f));
+        var strip = HudSprite("HUD_TOOLTIP_INNER_FRAME_HEADER");
+        if (strip != null)
+        {
+            var sh = Box(pop, "TitleStrip", new Color(0.85f, 0.85f, 0.85f, 0.95f), strip);
+            var si = sh.GetComponent<Image>(); si.raycastTarget = false; si.preserveAspect = false; si.type = Image.Type.Sliced; si.pixelsPerUnitMultiplier = 2f;
+            Place(sh, new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -48), new Vector2(-14, -14));
+        }
+        var hd = Label(pop, "RESET SETTINGS", 16, Gold, TextAlignmentOptions.Left, font: _headerFont);
+        hd.characterSpacing = 3;
+        Place(hd.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(26, -46), new Vector2(-26, -16));
+        var well = Box(pop, "Well", Well);
+        Frame(well, "Generic_Frame_ChamferedEdge_5px", 1.5f, LineHi);
+        Place(well, new Vector2(0, 0), new Vector2(1, 1), new Vector2(22, 72), new Vector2(-22, -62));
+        var msg = Label(well, "Resets all settings to default. Are you sure ?", 15.5f, Text, TextAlignmentOptions.Center);
+        Place(msg.rectTransform, Vector2.zero, Vector2.one, new Vector2(14, 6), new Vector2(-14, -6));
+        var deco = HudSprite("MAINMENU_BUTTON_FRAME_DECO_DIVIDER");
+        if (deco != null)
+        {
+            var dv = Box(pop, "Deco", new Color(1, 1, 1, 0.7f), deco);
+            dv.GetComponent<Image>().raycastTarget = false;
+            Place(dv, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-8, 56), new Vector2(8, 70));
+        }
+        Action yes = DoResetAll;
+        Action no = () => { _confirmReset = false; Refresh(); };
+        _clicks["button|ConfirmResetYes"] = yes;
+        _clicks["button|ConfirmResetNo"] = no;
+        var row = Row(pop, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-164, 16), new Vector2(164, 52));
+        Button(row, "Yes", yes, 156, 36, Panel2);
+        Button(row, "No", no, 156, 36, Panel2, active: true);
+    }
+
+    private static void DoResetAll()
+    {
+        _confirmReset = false;
+        var fresh = new Profile();
+        if (Engine.Profile?.GameKeys != null)
+            fresh.GameKeys = new Dictionary<string, string>(Engine.Profile.GameKeys);
+        if (OpenKey != null) OpenKey.Value = (string)OpenKey.DefaultValue;
+        if (Plugin.DebugLog != null) Plugin.DebugLog.Value = (bool)Plugin.DebugLog.DefaultValue;
+        Engine.SaveAndApply(fresh);
+        HudBadges.RestoreAll();
+        GameActions.EnsureApplied();
+        GameKeys.Forget();
+        var k = GameKeys.All();
+        if (GameKeys.Complete(k)) GameKeys.TakeSnapshot(k);
+        Plugin.L.LogInfo("Editor: all settings reset to default.");
+        Refresh();
+    }
 
     private static void RevertCapture()
     {
@@ -556,13 +625,43 @@ public static class Editor
 
     // ---------- window ----------
 
-    private static void Build()
+    private static string _fontLang;
+
+    /// <summary>Pick the editor's body and header fonts for the game's active text language.
+    /// Korean uses a separate Hangul font asset that the game's LocalizationFontReplaceBinding assigns.</summary>
+    private static void RefreshFonts()
     {
+        var lang = I18n.ActiveLanguage;
+        if (_font != null && !_font.WasCollected && _fontLang == lang) return;
+        _fontLang = lang;
         var fonts = Resources.FindObjectsOfTypeAll<TMP_FontAsset>();
-        _font = fonts.FirstOrDefault(f => f != null && f.name == "Saira-Regular SDF")
+        TMP_FontAsset picked = null;
+        if (I18n.Korean)
+        {
+            try
+            {
+                foreach (var b in Object.FindObjectsOfType<KingArt.Ui.Public.MVVM.LocalizationFontReplaceBinding>())
+                {
+                    var f = b?.Label?.font;
+                    if (f != null && !f.WasCollected && f.name.Contains("KR", StringComparison.OrdinalIgnoreCase)) { picked = f; break; }
+                }
+            }
+            catch { /* scene lookup optional */ }
+            picked ??= fonts.FirstOrDefault(f => f != null && f.name == "NotoSansKR-Regular SDF_hangul_syllables")
+                    ?? fonts.FirstOrDefault(f => f != null && f.name.Contains("NotoSansKR", StringComparison.OrdinalIgnoreCase) && !f.name.Contains("Bigger", StringComparison.OrdinalIgnoreCase))
+                    ?? fonts.FirstOrDefault(f => f != null && f.name.Contains("NotoSansKR", StringComparison.OrdinalIgnoreCase));
+        }
+        _font = picked
+                ?? fonts.FirstOrDefault(f => f != null && f.name == "Saira-Regular SDF")
                 ?? fonts.FirstOrDefault(f => f != null && !f.name.Contains("Fallback", StringComparison.OrdinalIgnoreCase))
                 ?? fonts.FirstOrDefault();
         _headerFont = fonts.FirstOrDefault(f => f != null && f.name == "Grenze-SemiBold SDF") ?? _font;
+        Plugin.Dbg($"Editor: fonts for {lang}: body='{_font?.name}', header='{_headerFont?.name}'.");
+    }
+
+    private static void Build()
+    {
+        RefreshFonts();
         _root = new GameObject("BetterHotkeysEditor");
         Object.DontDestroyOnLoad(_root);
         var canvas = _root.AddComponent<Canvas>();
@@ -597,6 +696,7 @@ public static class Editor
         Place(title.rectTransform, Vector2.zero, Vector2.one, new Vector2(92, 6), new Vector2(-92, -6));
         _tabRow = Row(win, new Vector2(0, 1), new Vector2(1, 1), new Vector2(526, -64), new Vector2(-190, -22)).GetComponent<RectTransform>();
         var close = Button(win, "Close  <color=#9C968B>(Esc)</color>", () => Show(false), 152, 40);
+        _closeLabel = close.GetComponentInChildren<TextMeshProUGUI>();
         Place(close.GetComponent<RectTransform>(), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-172, -63), new Vector2(-20, -23));
         var body = new GameObject("Body", Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>());
         body.transform.SetParent(win, false);
@@ -605,6 +705,7 @@ public static class Editor
     }
 
     private static RectTransform _tabRow;
+    private static TextMeshProUGUI _closeLabel;
     /// <summary>The faction whose units the Units tab lists (one tab per faction).</summary>
     private static string _faction;
 
@@ -654,6 +755,12 @@ public static class Editor
     private static void Refresh()
     {
         if (_body == null || _root == null || _root.WasCollected) return;
+        RefreshFonts();
+        if (_closeLabel != null && !_closeLabel.WasCollected)
+        {
+            if (_font != null) _closeLabel.font = _font;
+            _closeLabel.text = I18n.T("Close  <color=#9C968B>(Esc)</color>");
+        }
         BuildTabs();
         _shownTips.Clear();
         _clicks.Clear();
@@ -667,6 +774,7 @@ public static class Editor
         {
             if (_tab == "global") BuildGlobal(); else BuildUnits();
             if (_capture != null) CapturePopup();
+            else if (_confirmReset) ConfirmResetPopup();
         }
         catch (Exception e) { Plugin.L.LogError($"Editor refresh: {e}"); }
     }
@@ -912,7 +1020,8 @@ public static class Editor
         var head = Row(col, 20);
         head.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset { left = 46 };
         Label(head, "ACTION", 12, Dim, TextAlignmentOptions.Left, 20, 214);
-        Label(head, I18n.T($"{unit.Name} only").ToUpperInvariant(), 12, Dim, TextAlignmentOptions.Center, 20, 140).enableWordWrapping = false;
+        var unitOnly = Label(head, I18n.T($"{unit.Name} only").ToUpperInvariant(), 12, Dim, TextAlignmentOptions.Center, 20, 140);
+        unitOnly.enableWordWrapping = false; Clip(unitOnly);
         Label(head, I18n.T(unit.IsBuilding ? "every building" : "every unit").ToUpperInvariant(), 12, Dim, TextAlignmentOptions.Center, 20, 140);
         Label(head, "", 12, Dim, TextAlignmentOptions.Center, 20, 80);
         var rows = entries.ToList();
@@ -934,18 +1043,23 @@ public static class Editor
             if (ic.GetComponent<Image>().sprite == null) ic.GetComponent<Image>().color = Clear;
             ic.GetComponent<Image>().raycastTarget = false;
             var ile = ic.gameObject.AddComponent<LayoutElement>(); ile.preferredWidth = 30; ile.preferredHeight = 30;
-            var nm = Label(r, e.Name ?? e.OrderId, sel ? 16 : 15, sel ? GoldLight : Text, TextAlignmentOptions.Left, 30, 200);
+            var isModCmd = e.Command != null && ModCommands.ContainsKey(e.Command);
+            var rowLocked = p.Disabled || (p.UnfairOff && isModCmd);
+            var nm = Label(r, e.Name ?? e.OrderId, sel ? 16 : 15, rowLocked ? Dim : sel ? GoldLight : Text, TextAlignmentOptions.Left, 30, 200);
             nm.enableWordWrapping = false; Clip(nm);
-            var bad = _badKeys.Contains(e.Slot);
+            var bad = !rowLocked && _badKeys.Contains(e.Slot);
             if (e.Command != null)
             {
                 KeyCell(r, "—", false, false, null, sel);
                 var (k, _) = CommandKey(e, p);
-                var mine = e.Command.Length > 0 && (p.GameActionKeys.ContainsKey(e.Command) || ModCommands.ContainsKey(e.Command) && k.Valid);
+                var mine = !rowLocked && e.Command.Length > 0 && (p.GameActionKeys.ContainsKey(e.Command) || isModCmd && k.Valid);
                 Action click = null;
-                if (ModCommands.TryGetValue(e.Command, out var mc))
-                    click = () => StartCapture($"Key for {e.Name}", false, (c, _) => Edit(pp => mc.set(pp, c.Valid ? c.ToProfileString() : "")));
-                else if (e.Command.Length > 0) { var path = e.Command; click = () => CaptureActionKey($"{e.Name} (game command {path})", path); }
+                if (!rowLocked)
+                {
+                    if (ModCommands.TryGetValue(e.Command, out var mc))
+                        click = () => StartCapture($"Key for {e.Name}", false, (c, _) => Edit(pp => mc.set(pp, c.Valid ? c.ToProfileString() : "")));
+                    else if (e.Command.Length > 0) { var path = e.Command; click = () => CaptureActionKey($"{e.Name} (game command {path})", path); }
+                }
                 KeyCell(r, k.Valid ? k.ToString() : "—", mine, bad, click, sel);
             }
             else if (e.Passive)
@@ -958,10 +1072,10 @@ public static class Editor
                 var orderId = e.OrderId;
                 var own = UnitKey(p, _unit, orderId);
                 KeyCell(r, own.Valid ? own.ToString() : "—", own.Valid, bad && own.Valid,
-                    () => StartCapture($"Key for {e.Name ?? orderId} ({unit.Name} only)", false, (c, _) => Edit(pp => SetUnitKey(pp, _unit, orderId, c))), sel);
+                    rowLocked ? null : () => StartCapture($"Key for {e.Name ?? orderId} ({unit.Name} only)", false, (c, _) => Edit(pp => SetUnitKey(pp, _unit, orderId, c))), sel);
                 var box = SlotBox(p, e.Slot, own.Valid);
-                KeyCell(r, StripColor(box.Shown), box.Shown != null && box.Shown.Contains("#F0CA6A"), bad && !own.Valid, box.Click, sel, own.Valid);
-                if (own.Valid) Button(r, "Reset", () => Edit(pp => SetUnitKey(pp, _unit, orderId, default)), 80, 30);
+                KeyCell(r, StripColor(box.Shown), !rowLocked && box.Shown != null && box.Shown.Contains("#F0CA6A"), bad && !own.Valid, box.Click, sel, own.Valid);
+                if (!rowLocked && own.Valid) Button(r, "Reset", () => Edit(pp => SetUnitKey(pp, _unit, orderId, default)), 80, 30);
             }
             _ = rt;
         }
@@ -982,13 +1096,13 @@ public static class Editor
             if (ic.GetComponent<Image>().sprite == null) ic.GetComponent<Image>().color = Clear;
             ic.GetComponent<Image>().raycastTarget = false; ic.GetComponent<Image>().preserveAspect = true;
             var ile = ic.gameObject.AddComponent<LayoutElement>(); ile.preferredWidth = 30; ile.preferredHeight = 30;
-            var nm = Label(r, up.Name ?? up.Id, 15, Text, TextAlignmentOptions.Left, 30, 200);
+            var nm = Label(r, up.Name ?? up.Id, 15, p.Disabled ? Dim : Text, TextAlignmentOptions.Left, 30, 200);
             nm.enableWordWrapping = false; Clip(nm);
             KeyCell(r, "—", false, false, null, false);
             var (k, km) = ActionKey(p, path);
             var n = i + 1;
-            KeyCell(r, string.IsNullOrEmpty(k) ? "—" : k, km, _conflicted.Contains("game:" + path),
-                () => CaptureActionKey($"Wargear menu button {n} (game command {path})", path), false);
+            KeyCell(r, string.IsNullOrEmpty(k) ? "—" : k, km, !p.Disabled && _conflicted.Contains("game:" + path),
+                p.Disabled ? null : () => CaptureActionKey($"Wargear menu button {n} (game command {path})", path), false);
         }
     }
 
@@ -999,15 +1113,15 @@ public static class Editor
         var shown = text == "Unbound" ? "—" : text;
         var empty = shown == "—" || shown == "no key";
         if (shown == "no key") shown = I18n.T(shown); // styled below: translated before the tags
-        var colour = bad ? "#FF8C7A" : mine ? "#E8C772" : empty ? "#625E57" : "#E8E3D9";
+        var colour = click == null ? "#625E57" : bad ? "#FF8C7A" : mine ? "#E8C772" : empty ? "#625E57" : "#E8E3D9";
         var label = overridden ? $"<color=#625E57><s>{shown}</s></color>" : $"<color={colour}>{(empty ? shown : $"<b>{shown}</b>")}</color>";
         var fill = click == null ? Well : bad ? BadBg : mine ? GoldDark : empty ? Well : Panel2;
         var b = Button(row, label, () => click?.Invoke(), 140, big ? 32 : 28, fill);
         var l = b.GetComponentInChildren<TextMeshProUGUI>();
         l.fontSize = big ? 17 : 15; l.enableWordWrapping = false;
         var rt = b.GetComponent<RectTransform>();
-        if (bad) Frame(rt, "Generic_Frame_ChamferedEdge_5px", 2.2f, Bad);
-        else if (mine) ActiveFrame(rt);
+        if (bad && click != null) Frame(rt, "Generic_Frame_ChamferedEdge_5px", 2.2f, Bad);
+        else if (mine && click != null) ActiveFrame(rt);
         else if (empty || click == null) Frame(rt, "Generic_Frame_ChamferedEdge_5px", 2.2f, Line);
     }
 
@@ -1186,14 +1300,15 @@ public static class Editor
         for (var i = 0; i < 5; i++)
         {
             var slot = $"Order_Slot_{10 + i}";
-            var mine = p.GenericUnitLayout.TryGetValue(slot, out var g) && !string.IsNullOrWhiteSpace(g);
+            string g = null;
+            var mine = !p.Disabled && p.GenericUnitLayout.TryGetValue(slot, out g) && !string.IsNullOrWhiteSpace(g);
             var key = mine ? Chord.Parse(g) : Bindings.SlotChordAnywhere(slot);
             float x = 10 + 130 * i, y = 340;
             if (editable)
             {
                 var n = i + 1;
-                HudSlot(card, slot, null, key.Valid ? key.ToShortString() : "", mine, 1f, x, y, 120, 120,
-                    () => StartCapture($"Default key: attached unit ability {n} ({slot}), every unit", false,
+                HudSlot(card, slot, null, key.Valid ? key.ToShortString() : "", mine, p.Disabled ? 0.45f : 1f, x, y, 120, 120,
+                    p.Disabled ? null : () => StartCapture($"Default key: attached unit ability {n} ({slot}), every unit", false,
                         (c, _) => Edit(pp => { if (c.Valid) pp.GenericUnitLayout[slot] = c.ToProfileString(); else pp.GenericUnitLayout.Remove(slot); })),
                     $"Attached {n}", "slot:" + slot);
                 continue;
@@ -1223,22 +1338,24 @@ public static class Editor
         shade.GetComponent<Image>().raycastTarget = false;
         if (shade.GetComponent<Image>().sprite == null) shade.GetComponent<Image>().color = Clear;
         Place(shade, Vector2.zero, Vector2.one, new Vector2(2, 2), new Vector2(-2, -2));
+        var isModCmd = e.Command != null && ModCommands.ContainsKey(e.Command);
+        var locked = p.Disabled || (p.UnfairOff && isModCmd);
         var s = Icon(e.Icon, e.Icon2);
-        var icon = Box(root, "Icon", s == null ? Clear : e.Unbought ? new Color(1, 1, 1, 0.4f) : Color.white, s);
+        var icon = Box(root, "Icon", s == null ? Clear : locked ? new Color(1, 1, 1, 0.45f) : e.Unbought ? new Color(1, 1, 1, 0.4f) : Color.white, s);
         icon.GetComponent<Image>().raycastTarget = false;
         icon.GetComponent<Image>().preserveAspect = true;
         Place(icon, Vector2.zero, Vector2.one, new Vector2(8 * S, 8 * S), new Vector2(-8 * S, -8 * S));
         if (s == null)
         {
-            var nl = Label(root, e.Name ?? e.OrderId, 13, Text, TextAlignmentOptions.Center);
+            var nl = Label(root, e.Name ?? e.OrderId, 13, locked ? Dim : Text, TextAlignmentOptions.Center);
             Place(nl.rectTransform, Vector2.zero, Vector2.one, new Vector2(6, 22), new Vector2(-6, -6));
         }
         var (key, tier) = e.Command != null ? CommandKey(e, p) : Resolve(p, e);
         // A weapon's slot: the game's HUD shows no key there (its key does nothing for this unit).
         if (!e.Passive && key.Valid)
         {
-            var badge = KeyBadge(root, key.ToShortString(), e.Command != null ? p.GameActionKeys.ContainsKey(e.Command) || ModCommands.ContainsKey(e.Command) : tier < Tier.Slot, 0, 0, 0, 0,
-                _badKeys.Contains(e.Slot));
+            var badge = KeyBadge(root, key.ToShortString(), !locked && (e.Command != null ? p.GameActionKeys.ContainsKey(e.Command) || isModCmd : tier < Tier.Slot), 0, 0, 0, 0,
+                !locked && _badKeys.Contains(e.Slot));
             Place(badge, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-Math.Max(32, 14 + 13 * key.ToShortString().Length) * S, 0), new Vector2(0, 35 * S));
         }
         if (selected)
@@ -1262,7 +1379,7 @@ public static class Editor
         if (bad) frame.GetComponent<Image>().color = Bad;
         if (frame.GetComponent<Image>().sprite == null) frame.GetComponent<Image>().color = bad ? Bad : Clear;
         Place(frame, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        var l = Label(r, text, 20, bad ? Bad : mine ? GoldLight : new Color(0.75f, 0.75f, 0.75f, 1), TextAlignmentOptions.Center);
+        var l = Label(r, text, 20, bad ? Bad : mine ? GoldLight : Engine.Profile?.Disabled == true ? new Color(0.55f, 0.55f, 0.55f, 1) : new Color(0.75f, 0.75f, 0.75f, 1), TextAlignmentOptions.Center);
         l.enableWordWrapping = false;
         Place(l.rectTransform, Vector2.zero, Vector2.one, new Vector2(2, 0), new Vector2(-2, 0));
         return r;
@@ -1331,10 +1448,10 @@ public static class Editor
         return (mine, idx, PlanSlots(unit, mine));
     }
 
-    /// <summary>The key a HUD slot shows for a game action ("Map/Action"): the mod's when the profile sets one.</summary>
+    /// <summary>The key a HUD slot shows for a game action ("Map/Action"): the mod's when the profile sets one (and mod isn't disabled).</summary>
     private static (string text, bool mine) ActionKey(Profile p, string path)
     {
-        if (p.GameActionKeys.TryGetValue(path, out var v) && !string.IsNullOrWhiteSpace(v))
+        if (!p.Disabled && p.GameActionKeys.TryGetValue(path, out var v) && !string.IsNullOrWhiteSpace(v))
             return (v == GameActions.None ? "-" : Chord.Parse(v).ToShortString(), true);
         if (_gameKeyText.TryGetValue(path, out var t)) return (t, false);
         t = "";
@@ -1367,20 +1484,21 @@ public static class Editor
             root.GetComponent<Image>().raycastTarget = true;
             root.gameObject.AddComponent<Button>().onClick.AddListener((UnityAction)(() => click()));
         }
+        var disabled = Engine.Profile?.Disabled == true;
         var s = Icon(icon);
-        var ic = Box(root, "Icon", s == null ? Clear : new Color(1, 1, 1, alpha), s);
+        var ic = Box(root, "Icon", s == null ? Clear : new Color(1, 1, 1, disabled ? Math.Min(alpha, 0.45f) : alpha), s);
         ic.GetComponent<Image>().raycastTarget = false;
         ic.GetComponent<Image>().preserveAspect = true;
         Place(ic, Vector2.zero, Vector2.one, new Vector2(8 * S, 8 * S), new Vector2(-8 * S, -8 * S));
         if (s == null && !string.IsNullOrEmpty(text))
         {
-            var l = Label(root, text, 12, Text, TextAlignmentOptions.Center);
+            var l = Label(root, text, 12, disabled ? Dim : Text, TextAlignmentOptions.Center);
             l.raycastTarget = false;
             Place(l.rectTransform, Vector2.zero, Vector2.one, new Vector2(4, 4), new Vector2(-4, -4));
         }
         if (!string.IsNullOrEmpty(key))
         {
-            var b = KeyBadge(root, key, keyMine, 0, 0, 0, 0, conflictId != null && _badKeys.Contains(conflictId));
+            var b = KeyBadge(root, key, !disabled && keyMine, 0, 0, 0, 0, !disabled && conflictId != null && _badKeys.Contains(conflictId));
             Place(b, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-Math.Max(32, 14 + 13 * key.Length) * S, 0), new Vector2(0, 35 * S));
         }
         if ((selectId ?? conflictId) != null && _slot == (selectId ?? conflictId)) SelectedFrame(root);
@@ -1434,13 +1552,15 @@ public static class Editor
     /// <summary>"Plan 1 · 2 · 3" tabs from x (card pixels); a plan with items shows a dot. Returns where they end.</summary>
     private static float PlanTabs(RectTransform area, string unitId, Profile p, float x, float y)
     {
+        var locked = p.UnfairOff;
         for (var n = 1; n <= 3; n++)
         {
             var k = n;
             var has = p.PlanFor(unitId, n).Count > 0;
             var w = n == 1 ? 74 : 46;
-            var b = Button(area, (n == 1 ? "Plan 1" : n.ToString()) + (has ? " •" : ""), () => { _plan = k; _slot = null; Refresh(); },
-                w, 26, Panel2, active: _plan == n);
+            var b = Button(area, (n == 1 ? "Plan 1" : n.ToString()) + (has ? " •" : ""), locked ? () => { } : () => { _plan = k; _slot = null; Refresh(); },
+                w, 26, locked ? Off : Panel2, active: !locked && _plan == n);
+            if (locked) b.GetComponentInChildren<TextMeshProUGUI>().color = Dim;
             At(b.GetComponent<RectTransform>(), x, y, w / S, 26 / S);
             x += w / S + 5;
         }
@@ -1450,7 +1570,7 @@ public static class Editor
     /// <summary>"Clear plan", right-aligned so that it ends at x (card pixels).</summary>
     private static void ClearPlanButton(RectTransform area, string unitId, Profile p, float right, float y)
     {
-        if (p.PlanFor(unitId, _plan).Count == 0) return;
+        if (p.UnfairOff || p.PlanFor(unitId, _plan).Count == 0) return;
         var clr = Button(area, "Clear plan", () => Edit(pp => pp.Plans(_plan).Remove(UnitCatalog.PlanKey(unitId))), 100, 26);
         At(clr.GetComponent<RectTransform>(), right - 100 / S, y, 100 / S, 26 / S);
     }
@@ -1892,10 +2012,12 @@ public static class Editor
 
     private static Chord ActionChord(Profile p, string path)
     {
-        if (p.GameActionKeys.TryGetValue(path, out var v) && !string.IsNullOrWhiteSpace(v))
+        if (!p.Disabled && p.GameActionKeys.TryGetValue(path, out var v) && !string.IsNullOrWhiteSpace(v))
             return v == GameActions.None ? default : Chord.Parse(v);
         if (_actionChords.TryGetValue(path, out var cached)) return cached;
         var found = GameActionChord(path);
+        if (!found.Valid && GameKeyText(p, path) is { } gt && !string.IsNullOrWhiteSpace(gt))
+            found = Chord.Parse(gt.Split(" / ")[0].Trim());
         _actionChords[path] = found;
         return found;
     }
@@ -2031,17 +2153,21 @@ public static class Editor
 
     private static (Chord key, Tier tier) Resolve(Profile p, Entry e)
     {
-        var (text, tier) = p.ExplicitKey(_unit, e.OrderId);
-        if (text != null) return (Chord.Parse(text), tier);
+        if (!p.Disabled)
+        {
+            var (text, tier) = p.ExplicitKey(_unit, e.OrderId);
+            if (text != null) return (Chord.Parse(text), tier);
+        }
         if (e.Slot.StartsWith("Structure_")) return (ActionChord(p, StructurePath(e.Slot)), Tier.Slot); // the Structure Hotkeys
-        if (p.GenericUnitLayout.TryGetValue(e.Slot, out var g) && !string.IsNullOrWhiteSpace(g)) return (Chord.Parse(g), Tier.Slot);
+        if (!p.Disabled && p.GenericUnitLayout.TryGetValue(e.Slot, out var g) && !string.IsNullOrWhiteSpace(g)) return (Chord.Parse(g), Tier.Slot);
         return (GameKey(e), Tier.Slot);
     }
 
     private static (Chord, Tier) CommandKey(Entry e, Profile p)
     {
-        if (e.Command != null && ModCommands.TryGetValue(e.Command, out var mc)) return (Chord.Parse(mc.get(p)), Tier.Slot);
-        if (!string.IsNullOrEmpty(e.Command) && p.GameActionKeys.TryGetValue(e.Command, out var k) && !string.IsNullOrWhiteSpace(k)) return (Chord.Parse(k), Tier.Slot);
+        if (e.Command != null && ModCommands.TryGetValue(e.Command, out var mc))
+            return (p.UnfairOff ? default : Chord.Parse(mc.get(p)), Tier.Slot);
+        if (!p.Disabled && !string.IsNullOrEmpty(e.Command) && p.GameActionKeys.TryGetValue(e.Command, out var k) && !string.IsNullOrWhiteSpace(k)) return (Chord.Parse(k), Tier.Slot);
         var (_, game) = Bindings.CommandAnywhere(e.Command?.Substring(e.Command.IndexOf('/') + 1) ?? "-");
         return (game, Tier.Slot);
     }
@@ -2156,6 +2282,12 @@ public static class Editor
 
     private static void DrawPanel(Transform col, PanelSpec m)
     {
+        if (Engine.Profile.Disabled)
+        {
+            if (m.Left != null) m.Left.Click = null;
+            if (m.Right != null) m.Right.Click = null;
+            m.Reset = null;
+        }
         _panelCol = col.GetComponent<RectTransform>();
         Section(col, "Hotkeys");
         var keys = Row(col, 72);
@@ -2186,9 +2318,10 @@ public static class Editor
         var on = k?.Click != null;
         _panelBoxes.Add($"[{k?.Title}{(on ? "" : " off")}{(k?.Overridden == true ? " overridden" : "")}]");
         var shown = k?.Overridden == true ? $"<color=#6A6A6A><s>{StripColor(k.Shown)}</s></color>" : k?.Shown;
+        var offShown = string.IsNullOrEmpty(k?.Shown) ? "—" : StripColor(k.Shown);
         var text = on
             ? $"<size=11><color=#A6A6A6>{k.Title}</color></size>\n<size=26>{shown}</size>"
-            : $"<size=11><color=#5C636B>{k?.Title ?? ""}</color></size>\n<size=26><color=#5C636B>—</color></size>";
+            : $"<size=11><color=#5C636B>{k?.Title ?? ""}</color></size>\n<size=26><color=#5C636B>{offShown}</color></size>";
         var kb = Button(row, text, () => k?.Click?.Invoke(), KeyW, 72, on ? Bg : Off);
         Fill(kb);
         if (on) _keyBoxRects.Add(kb.GetComponent<RectTransform>());
@@ -2199,21 +2332,22 @@ public static class Editor
 
     private static string StripColor(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", "</?color[^>]*>", "");
 
-    /// <summary>A row of 2-3 choices; the current one gold. Null: greyed, nothing current.</summary>
+    /// <summary>A row of 2-3 choices; the current one gold. Null or Pick == null: greyed, nothing current.</summary>
     private static void DrawSeg(Transform col, string label, string[] options, Seg s)
     {
+        var active = s != null && s.Pick != null;
         // One line: the setting's name (what it is now under it), then its choices.
         var row = Row(col, 38);
         row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
-        _panelRows.Add((label, row.GetComponent<RectTransform>(), s != null));
-        var note = string.IsNullOrEmpty(s?.Note) ? "" : $"\n<size=12><color=#A6A6A6>{s.Note}</color></size>";
-        Label(row, label + note, 15, s != null ? Text : Dim, TextAlignmentOptions.Left, 38, 200).enableWordWrapping = false;
+        _panelRows.Add((label, row.GetComponent<RectTransform>(), active));
+        var note = string.IsNullOrEmpty(s?.Note) ? "" : $"\n<size=12><color=#{(active ? "A6A6A6" : "625E57")}>{s.Note}</color></size>";
+        Label(row, I18n.T(label) + note, 15, active ? Text : Dim, TextAlignmentOptions.Left, 38, 200).enableWordWrapping = false;
         for (var i = 0; i < options.Length; i++)
         {
             var k = i;
-            var b = Button(row, options[i], () => s?.Pick?.Invoke(k), 120, 30, s == null ? Off : i == s.Current ? Gold : Panel2);
+            var b = Button(row, options[i], () => s?.Pick?.Invoke(k), 120, 30, !active ? Off : i == s.Current ? Gold : Panel2);
             Fill(b);
-            if (s == null) b.GetComponentInChildren<TextMeshProUGUI>().color = Dim;
+            if (!active) b.GetComponentInChildren<TextMeshProUGUI>().color = Dim;
         }
     }
 
@@ -2245,15 +2379,15 @@ public static class Editor
     /// <summary>A game action's key box (every unit or building): click to capture, Backspace for no key.</summary>
     private static KeyBox ActionBox(Profile p, string title, string label, string path) => new()
     {
-        Title = title, Shown = KeyText(ActionChord(p, path), p.GameActionKeys.ContainsKey(path)),
-        Click = () => CaptureActionKey(label, path),
+        Title = title, Shown = KeyText(ActionChord(p, path), !p.Disabled && p.GameActionKeys.ContainsKey(path)),
+        Click = p.Disabled ? null : () => CaptureActionKey(label, path),
     };
 
     private static void ResetAction(PanelSpec m, Profile p, string path)
     {
         m.ResetText = "Reset to the game's key";
         // A saved key that is the game's own changes nothing: no Reset for it.
-        if (p.GameActionKeys.TryGetValue(path, out var v) && !IsGameKey(p, path, v)) m.Reset = () => Edit(pp => pp.GameActionKeys.Remove(path));
+        if (!p.Disabled && p.GameActionKeys.TryGetValue(path, out var v) && !IsGameKey(p, path, v)) m.Reset = () => Edit(pp => pp.GameActionKeys.Remove(path));
     }
 
     /// <summary>The game's own key(s) for an action ("U", "Ctrl+A", "A / B"), read with the mod's rebinds taken out
@@ -2286,7 +2420,8 @@ public static class Editor
 
     /// <summary>A unit override's key (this unit only). Unset: the slot's key, dimmed.</summary>
     private static Chord UnitKey(Profile p, string unit, string id) =>
-        p.Units.TryGetValue(UnitCatalog.PlanKey(unit), out var u) && u != null && u.TryGetValue(id, out var s) && s?.Key != null ? Chord.Parse(s.Key)
+        p.Disabled ? default
+        : p.Units.TryGetValue(UnitCatalog.PlanKey(unit), out var u) && u != null && u.TryGetValue(id, out var s) && s?.Key != null ? Chord.Parse(s.Key)
             : p.SharedUpgradeKey(unit, id) is { } shared ? Chord.Parse(shared) : default;
 
     private static void SetUnitKey(Profile pp, string unit, string id, Chord c)
@@ -2324,12 +2459,13 @@ public static class Editor
             box.Overridden = overridden;
             return box;
         }
-        p.GenericUnitLayout.TryGetValue(slot, out var g);
-        var generic = string.IsNullOrWhiteSpace(g) ? Bindings.SlotChordAnywhere(slot) : Chord.Parse(g);
+        string g = null;
+        var mine = !p.Disabled && p.GenericUnitLayout.TryGetValue(slot, out g) && !string.IsNullOrWhiteSpace(g);
+        var generic = mine ? Chord.Parse(g) : Bindings.SlotChordAnywhere(slot);
         return new KeyBox
         {
-            Title = $"{slot} · every unit", Shown = KeyText(generic, !string.IsNullOrWhiteSpace(g)), Overridden = overridden,
-            Click = () => StartCapture($"Key for {slot} (every unit's card)", false,
+            Title = $"{slot} · every unit", Shown = KeyText(generic, mine), Overridden = !p.Disabled && overridden,
+            Click = p.Disabled ? null : () => StartCapture($"Key for {slot} (every unit's card)", false,
                 (c, _) => Edit(pp => { if (c.Valid) pp.GenericUnitLayout[slot] = c.ToProfileString(); else pp.GenericUnitLayout.Remove(slot); })),
         };
     }
@@ -2366,6 +2502,13 @@ public static class Editor
     /// <summary>An ability's cast mode, auto-cast (when it can) and multicast rows, for the shown unit.</summary>
     private static void AbilitySegs(PanelSpec m, Profile p, string orderId, bool canAuto)
     {
+        if (p.UnfairOff)
+        {
+            m.Cast = new Seg();
+            if (canAuto) m.Auto = new Seg();
+            m.Multi = new Seg();
+            return;
+        }
         var s = Settings(p, orderId, false);
         m.Cast = new Seg
         {
@@ -2733,15 +2876,15 @@ public static class Editor
         if (e.Command != null && ModCommands.TryGetValue(e.Command, out var mc))
         {
             InspectorHead(col, e, "Mod hotkey · every unit");
-            var mk = Chord.Parse(mc.get(p));
+            var mk = p.UnfairOff ? default : Chord.Parse(mc.get(p));
             m.Left = new KeyBox { Title = "This unit only" };
             m.Right = new KeyBox
             {
-                Title = "Mod hotkey · every unit", Shown = KeyText(mk, mk.Valid),
-                Click = () => StartCapture($"Key for {e.Name}", false, (c, _) => Edit(pp => mc.set(pp, c.Valid ? c.ToProfileString() : ""))),
+                Title = "Mod hotkey · every unit", Shown = p.UnfairOff ? "—" : KeyText(mk, mk.Valid),
+                Click = p.UnfairOff ? null : () => StartCapture($"Key for {e.Name}", false, (c, _) => Edit(pp => mc.set(pp, c.Valid ? c.ToProfileString() : ""))),
             };
             m.ResetText = "Clear";
-            if (mk.Valid) m.Reset = () => Edit(pp => mc.set(pp, ""));
+            if (!p.UnfairOff && mk.Valid) m.Reset = () => Edit(pp => mc.set(pp, ""));
             DrawPanel(col, m);
             return;
         }
@@ -2775,11 +2918,12 @@ public static class Editor
 
         void SlotButton(string slot, string icon, string name, float x, float y, float w, float h)
         {
-            var mine = p.GenericUnitLayout.TryGetValue(slot, out var g) && !string.IsNullOrWhiteSpace(g);
+            string g = null;
+        var mine = !p.Disabled && p.GenericUnitLayout.TryGetValue(slot, out g) && !string.IsNullOrWhiteSpace(g);
             var key = mine ? Chord.Parse(g) : Bindings.SlotChordAnywhere(slot);
             var label = name;
-            HudSlot(card, slot, icon, key.Valid ? key.ToShortString() : "", mine, 1f, x, y, w, h,
-                () => StartCapture($"Default key: {label} ({slot}), every unit", false,
+            HudSlot(card, slot, icon, key.Valid ? key.ToShortString() : "", mine, p.Disabled ? 0.45f : 1f, x, y, w, h,
+                p.Disabled ? null : () => StartCapture($"Default key: {label} ({slot}), every unit", false,
                     (c, _) => Edit(pp => { if (c.Valid) pp.GenericUnitLayout[slot] = c.ToProfileString(); else pp.GenericUnitLayout.Remove(slot); })), name, "slot:" + slot);
         }
 
@@ -2790,8 +2934,8 @@ public static class Editor
         for (var i = 0; i < 4; i++) SlotButton($"Order_Slot_{i}", orderIcons[i], orderNames[i], 10 + 130 * i, 10, 120, 120);
         var style = CommandEntry(3);
         var (sk, sm) = string.IsNullOrEmpty(style.Command) ? ("", false) : ActionKey(p, style.Command);
-        HudSlot(card, "Style", style.Icon, sk, sm, 1f, 530, 10, 120, 120,
-            string.IsNullOrEmpty(style.Command) ? null : () => CaptureActionKey("Melee / ranged (every unit)", style.Command), style.Name);
+        HudSlot(card, "Style", style.Icon, sk, sm, p.Disabled ? 0.45f : 1f, 530, 10, 120, 120,
+            p.Disabled || string.IsNullOrEmpty(style.Command) ? null : () => CaptureActionKey("Melee / ranged (every unit)", style.Command), style.Name);
 
         // Ability slots (the skills & upgrades row): numbered, the unit's own abilities fill them.
         HudBox(card, "TitleBg", "SM_HUD_BOX_BACKGROUND_THIN", Color.white, 0, 140, 670, 50);
@@ -2814,15 +2958,15 @@ public static class Editor
         {
             var cmd = StanceCommands[i];
             var (get, set) = ModCommands[cmd];
-            var c = Chord.Parse(get(p));
+            var c = p.UnfairOff ? default : Chord.Parse(get(p));
             var nm = Commands[i].name;
-            HudSlot(card, "Stance", Commands[i].icons[0], c.Valid ? c.ToShortString() : "", c.Valid, 1f, 680, 10 + 105 * i, 110, 100,
-                () => StartCapture($"{nm} (every unit)", false, (k, _) => Edit(pp => set(pp, k.Valid ? k.ToProfileString() : ""))), nm, "mod:" + cmd);
+            HudSlot(card, "Stance", Commands[i].icons[0], c.Valid ? c.ToShortString() : "", c.Valid, p.UnfairOff ? 0.4f : 1f, 680, 10 + 105 * i, 110, 100,
+                p.UnfairOff ? null : () => StartCapture($"{nm} (every unit)", false, (k, _) => Edit(pp => set(pp, k.Valid ? k.ToProfileString() : ""))), nm, "mod:" + cmd);
         }
         var attach = CommandEntry(4);
         var (ak, am) = string.IsNullOrEmpty(attach.Command) ? ("", false) : ActionKey(p, attach.Command);
-        HudSlot(card, "Attach", attach.Icon, ak, am, 1f, 680, 340, 110, 120,
-            string.IsNullOrEmpty(attach.Command) ? null : () => CaptureActionKey("Attach to hero (every unit)", attach.Command), attach.Name);
+        HudSlot(card, "Attach", attach.Icon, ak, am, p.Disabled ? 0.45f : 1f, 680, 340, 110, 120,
+            p.Disabled || string.IsNullOrEmpty(attach.Command) ? null : () => CaptureActionKey("Attach to hero (every unit)", attach.Command), attach.Name);
     }
 
     private static readonly HashSet<string> _closedGroups = new();
@@ -2833,11 +2977,13 @@ public static class Editor
     private static bool _focusScroll;
     private static readonly Dictionary<string, (RectTransform row, string list)> _rowOf = new();
 
+    internal static void RefreshOnModeChange() { if (Visible) Refresh(); }
+
     private static void BuildGlobal()
     {
         var p = Engine.Profile;
         _rowOf.Clear();
-        _globalConflicts = KeyConflicts.Global(p);
+        _globalConflicts = p.Disabled ? new List<KeyConflict>() : KeyConflicts.Global(p);
         _conflicted.Clear();
         foreach (var c in _globalConflicts) foreach (var i in c.Items) _conflicted.Add(i.target);
         _badKeys.Clear();
@@ -2853,8 +2999,34 @@ public static class Editor
         Place(gk, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-GlobalSideW - 16, 0));
         var hdr = Header(gk, "Game hotkeys");
         Place(hdr.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(1, 1), new Vector2(16, -52), new Vector2(-16, -14));
-        Button(hdr, "Reset to game's hotkeys",
-            () => { GameKeys.Forget(); var k = GameKeys.All(); if (GameKeys.Complete(k)) GameKeys.TakeSnapshot(k); Refresh(); }, 230, 28, Panel2);
+        var spacer = new GameObject("Spacer", Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>());
+        spacer.transform.SetParent(hdr, false);
+        spacer.AddComponent<LayoutElement>().flexibleWidth = 1;
+        Action toggleFair = () =>
+        {
+            if (RankedGuard.Active)
+            {
+                if (Engine.Profile.Disabled) Edit(pp => pp.Disabled = false);
+                return;
+            }
+            if (Engine.Profile.EffectiveFair)
+            {
+                RankedGuard.OverrideMultiplayerFair();
+                Edit(pp => { pp.FairMode = false; pp.Disabled = false; });
+            }
+            else
+            {
+                Edit(pp => { pp.FairMode = true; pp.Disabled = false; });
+            }
+        };
+        Action resetKeys = () => { _confirmReset = true; Refresh(); };
+        Action toggleDisable = () => Edit(pp => { if (pp.Disabled) pp.Disabled = false; else { pp.Disabled = true; pp.FairMode = false; } });
+        _clicks["button|Fair"] = toggleFair;
+        _clicks["button|Reset"] = resetKeys;
+        _clicks["button|Disable"] = toggleDisable;
+        Button(hdr, "Fair", toggleFair, 96, 26, Panel2, active: p.EffectiveFair);
+        Button(hdr, "Reset", resetKeys, 96, 26, Panel2);
+        Button(hdr, "Disable", toggleDisable, 104, 26, Panel2, active: p.Disabled);
         var colA = Scroll(gk, Vector2.zero, new Vector2(0.5f, 1), new Vector2(18, 14), new Vector2(-12, -60), "globalLeft", false);
         var colB = Scroll(gk, new Vector2(0.5f, 0), Vector2.one, new Vector2(12, 14), new Vector2(-18, -60), "globalMiddle", false);
         BuildGameKeys(colA, colB, p);
@@ -2877,6 +3049,7 @@ public static class Editor
                 Place(l.rectTransform, Vector2.zero, Vector2.one, new Vector2(14, 0), new Vector2(-10, 0));
             }
         }
+        var locked = p.UnfairOff;
         Header(right, "Mod hotkeys");
         // The editor's own key (dow4.betterhotkeys.cfg, not the profile): never unbound.
         {
@@ -2888,31 +3061,31 @@ public static class Editor
                 if (c.Valid && OpenKey != null) { OpenKey.Value = c.ToProfileString(); Refresh(); }
             }), false);
         }
-        KeyRow(right, "Select closest idle builder", p.SelectIdleBuilders, (pp, v) => pp.SelectIdleBuilders = v, "SelectIdleBuilders");
-        KeyRow(right, "Select all army", p.SelectAllArmy, (pp, v) => pp.SelectAllArmy = v, "SelectAllArmy");
-        KeyRow(right, "Deploy first reserve", p.DeployFirstReserve, (pp, v) => pp.DeployFirstReserve = v, "DeployFirstReserve");
-        KeyRow(right, "Buy upgrade plan", p.BuyUpgradePlan, (pp, v) => pp.BuyUpgradePlan = v, "BuyUpgradePlan");
-        KeyRow(right, "Buy upgrade plan 2", p.BuyUpgradePlan2, (pp, v) => pp.BuyUpgradePlan2 = v, "BuyUpgradePlan2");
-        KeyRow(right, "Buy upgrade plan 3", p.BuyUpgradePlan3, (pp, v) => pp.BuyUpgradePlan3 = v, "BuyUpgradePlan3");
-        KeyRow(right, "Aggressive stance", p.StanceAggressive, (pp, v) => pp.StanceAggressive = v, "StanceAggressive");
-        KeyRow(right, "Defensive stance", p.StanceDefensive, (pp, v) => pp.StanceDefensive = v, "StanceDefensive");
-        KeyRow(right, "Hold position", p.StanceHold, (pp, v) => pp.StanceHold = v, "StanceHold");
+        KeyRow(right, "Select closest idle builder", p.SelectIdleBuilders, (pp, v) => pp.SelectIdleBuilders = v, "SelectIdleBuilders", locked);
+        KeyRow(right, "Select all army", p.SelectAllArmy, (pp, v) => pp.SelectAllArmy = v, "SelectAllArmy", locked);
+        KeyRow(right, "Deploy first reserve", p.DeployFirstReserve, (pp, v) => pp.DeployFirstReserve = v, "DeployFirstReserve", locked);
+        KeyRow(right, "Buy upgrade plan", p.BuyUpgradePlan, (pp, v) => pp.BuyUpgradePlan = v, "BuyUpgradePlan", locked);
+        KeyRow(right, "Buy upgrade plan 2", p.BuyUpgradePlan2, (pp, v) => pp.BuyUpgradePlan2 = v, "BuyUpgradePlan2", locked);
+        KeyRow(right, "Buy upgrade plan 3", p.BuyUpgradePlan3, (pp, v) => pp.BuyUpgradePlan3 = v, "BuyUpgradePlan3", locked);
+        KeyRow(right, "Aggressive stance", p.StanceAggressive, (pp, v) => pp.StanceAggressive = v, "StanceAggressive", locked);
+        KeyRow(right, "Defensive stance", p.StanceDefensive, (pp, v) => pp.StanceDefensive = v, "StanceDefensive", locked);
+        KeyRow(right, "Hold position", p.StanceHold, (pp, v) => pp.StanceHold = v, "StanceHold", locked);
         Header(right, "Mod modifiers");
-        ModRow(right, "Auto-cast toggle", p.AutoCastToggleModifier, (pp, v) => pp.AutoCastToggleModifier = v);
-        ModRow(right, "Remove from control group", p.RemoveFromGroupModifier, (pp, v) => pp.RemoveFromGroupModifier = v);
-        ModRow(right, "Auto-add unit type to control group", p.AutoAddToGroupModifier, (pp, v) => pp.AutoAddToGroupModifier = v, true);
+        ModRow(right, "Auto-cast toggle", p.AutoCastToggleModifier, (pp, v) => pp.AutoCastToggleModifier = v, locked: locked);
+        ModRow(right, "Remove from control group", p.RemoveFromGroupModifier, (pp, v) => pp.RemoveFromGroupModifier = v, locked: locked);
+        ModRow(right, "Auto-add unit type to control group", p.AutoAddToGroupModifier, (pp, v) => pp.AutoAddToGroupModifier = v, true, locked);
         if (p.Buildings.Count > 0) Header(right, "Buildings");
         foreach (var (id, k) in p.Buildings.ToList())
         {
             var bid = id;
-            KeyRow(right, bid, k, (pp, v) => { if (string.IsNullOrEmpty(v)) pp.Buildings.Remove(bid); else pp.Buildings[bid] = v; }, "Building:" + bid.Trim());
+            KeyRow(right, bid, k, (pp, v) => { if (string.IsNullOrEmpty(v)) pp.Buildings.Remove(bid); else pp.Buildings[bid] = v; }, "Building:" + bid.Trim(), locked);
         }
         var main = -1;
         try { if (GameState.Selection != null && !GameState.Selection.WasCollected) main = GameState.Selection.MainSelection; } catch { }
         var mainId = GameState.EntityIdentifier(main);
         var isStructure = false;
         try { isStructure = GameState.EntityService?.GetEntityType(main) == KingArt.BattleLib.Entities.EntityType.Structure; } catch { }
-        if (isStructure && mainId != null && !p.Buildings.ContainsKey(mainId))
+        if (!locked && isStructure && mainId != null && !p.Buildings.ContainsKey(mainId))
             Button(right, $"Add key for {mainId}", () => StartCapture($"Key for building {mainId}", false,
                 (c, _) => Edit(pp => { if (c.Valid) pp.Buildings[mainId] = c.ToProfileString(); })), 560, 34);
 
@@ -2924,23 +3097,23 @@ public static class Editor
         {
             if (pp.ReinforcementAutoCastOn) pp.AutoCastByDefault.Remove(Profile.ReinforcementAutoCast);
             else pp.AutoCastByDefault.Add(Profile.ReinforcementAutoCast);
-        }));
-        Toggle(right, $"Quick-cast by default: {(p.QuickCast ? "on" : "off")}", () => Edit(pp => pp.QuickCast = !pp.QuickCast));
-        Toggle(right, $"Quick-cast attack-move: {(p.QuickAttackMove ? "on" : "off")}", () => Edit(pp => pp.QuickAttackMove = !pp.QuickAttackMove));
+        }), locked);
+        Toggle(right, $"Quick-cast by default: {(p.QuickCast ? "on" : "off")}", () => Edit(pp => pp.QuickCast = !pp.QuickCast), locked);
+        Toggle(right, $"Quick-cast attack-move: {(p.QuickAttackMove ? "on" : "off")}", () => Edit(pp => pp.QuickAttackMove = !pp.QuickAttackMove), locked);
         var multicast = Profile.ParseMode(p.AbilityMulticast) ?? SeveralUnitsMode.Default;
         Toggle(right, $"Ability multicast: {MulticastName(multicast)}",
-            () => Edit(pp => pp.AbilityMulticast = multicast == SeveralUnitsMode.Default ? "Closest" : "Off")); // All units: per ability only
+            () => Edit(pp => pp.AbilityMulticast = multicast == SeveralUnitsMode.Default ? "Closest" : "Off"), locked); // All units: per ability only
         Toggle(right, $"Building keys select: {(p.AllBuildings ? "All, spread orders" : "One at a time")}",
-            () => Edit(pp => pp.BuildingSelection = pp.AllBuildings ? "One" : "All"));
-        Toggle(right, $"Buildings bar: {(p.BuildingsBar ? "on" : "off")}", () => Edit(pp => pp.BuildingsBar = !pp.BuildingsBar));
+            () => Edit(pp => pp.BuildingSelection = pp.AllBuildings ? "One" : "All"), locked);
+        Toggle(right, $"Buildings bar: {(p.BuildingsBar ? "on" : "off")}", () => Edit(pp => pp.BuildingsBar = !pp.BuildingsBar), locked);
         Toggle(right, $"Control groups: {(p.SeveralGroups ? "Several per unit" : "One per unit")}",
-            () => Edit(pp => pp.ControlGroupMode = pp.SeveralGroups ? "One" : "Several"));
-        Toggle(right, $"Deploy reserve at the cursor: {(p.DeployReserveAtCursor ? "on" : "off")}", () => Edit(pp => pp.DeployReserveAtCursor = !pp.DeployReserveAtCursor));
-        Toggle(right, $"Box select leaves builders out: {(p.BoxSelectSkipsBuilders ? "on" : "off")}", () => Edit(pp => pp.BoxSelectSkipsBuilders = !pp.BoxSelectSkipsBuilders));
+            () => Edit(pp => pp.ControlGroupMode = pp.SeveralGroups ? "One" : "Several"), locked);
+        Toggle(right, $"Deploy reserve at the cursor: {(p.DeployReserveAtCursor ? "on" : "off")}", () => Edit(pp => pp.DeployReserveAtCursor = !pp.DeployReserveAtCursor), locked);
+        Toggle(right, $"Box select leaves builders out: {(p.BoxSelectSkipsBuilders ? "on" : "off")}", () => Edit(pp => pp.BoxSelectSkipsBuilders = !pp.BoxSelectSkipsBuilders), locked);
         Toggle(right, $"Idle builder hotkey: {(p.IdleBuilderAll ? "all idle builders" : "one per press")}",
-            () => Edit(pp => pp.IdleBuilderSelection = pp.IdleBuilderAll ? "One" : "All"));
+            () => Edit(pp => pp.IdleBuilderSelection = pp.IdleBuilderAll ? "One" : "All"), locked);
         Toggle(right, $"Idle builders selected: {(p.IdleBuilderAllBuilders ? "all builders" : "repair-capable only")}",
-            () => Edit(pp => pp.IdleBuilderFilter = pp.IdleBuilderAllBuilders ? "Repairers" : "Builders"));
+            () => Edit(pp => pp.IdleBuilderFilter = pp.IdleBuilderAllBuilders ? "Repairers" : "Builders"), locked);
         // A BepInEx setting, not the profile's: it is about this install, and logs before a profile loads.
         Toggle(right, $"Detailed log: {(Plugin.DebugLog.Value ? "on" : "off")}", () =>
         {
@@ -2997,7 +3170,9 @@ public static class Editor
             var col = gi < 2 ? colA : colB;
             var list = gi < 2 ? "globalLeft" : "globalMiddle";
             var clashes = group.Count(k => _conflicted.Contains("game:" + k.Path));
-            var title = group.Key.Replace(" Hotkeys", "").Replace("快速鍵", ""); // the game's group name, its "hotkeys" word dropped
+            var title = group.Key
+                .Replace(" Hotkeys", "").Replace("快速鍵", "").Replace(" 단축키", "")
+                .Replace("Raccourcis des ", "").Replace("Raccourcis du ", "").Replace("Raccourcis d'", "").Replace("Raccourcis de ", ""); // the game's group name, its "hotkeys" word dropped
             var note = clashes > 0 ? $"<color=#FF5533>{clashes} conflict{(clashes > 1 ? "s" : "")}</color>" : "";
             var gh = Label(col, $"{I18n.T(title).ToUpperInvariant()}   <size=12><color=#A89F92>{note}</color></size>", 14, HudGold, TextAlignmentOptions.BottomLeft, 24);
             gh.characterSpacing = 5;
@@ -3145,38 +3320,40 @@ public static class Editor
             return;
         }
         var queue = k.Action == "QueueOrder";
-        var mine = queue ? (string.IsNullOrWhiteSpace(p.QueueModifier) ? null : p.QueueModifier)
+        var mine = p.Disabled ? null
+                 : queue ? (string.IsNullOrWhiteSpace(p.QueueModifier) ? null : p.QueueModifier)
                  : p.GameActionKeys.TryGetValue(path, out var val) && !string.IsNullOrWhiteSpace(val) ? val : null;
+        var isBad = !p.Disabled && bad;
         string Show(string text) => string.IsNullOrEmpty(text) || text == GameActions.None ? "—" : text == "Prior" ? "PgUp" : text == "Next" ? "PgDn" :
             string.Join("/", text.Split(" / ").Take(1).Select(t => t.Contains('+') || Chord.Parse(t).Valid && !k.IsModifier ? (w < 60 ? Chord.Parse(t).ToShortString() : Chord.Parse(t).ToString()) : t));
         string Nice(string t) => t.Replace("Prior", "PgUp").Replace("Next", "PgDn");
-        Action open = () => StartCapture($"{k.Name} ({k.Group})", k.IsModifier,
+        Action open = p.Disabled ? null : () => StartCapture($"{k.Name} ({k.Group})", k.IsModifier,
             (c, _) => Edit(pp =>
             {
                 var text = k.IsModifier ? ModifierText(c) : c.Valid ? c.ToProfileString() : "";
                 if (queue) pp.QueueModifier = text;
                 else SetGameKey(pp, path, text); // Clear: no key; Revert gives the game's back
             }), revert: mine == null ? null : () => Edit(pp => { if (queue) pp.QueueModifier = ""; else pp.GameActionKeys.Remove(path); }));
-        _clicks["action|" + path] = open;
-        KeyCellIn(cell.transform, Nice(Show(mine ?? original)), mine != null, bad, open, w);
+        if (open != null) _clicks["action|" + path] = open;
+        KeyCellIn(cell.transform, Nice(Show(mine ?? original)), mine != null, isBad, open, w);
         if (numbered) return;
         // A key of yours: its caption in gold (the rebind popup's Revert to game key gives the game's back).
-        var cl = Label(cell.transform, caption, 12, bad ? Bad : mine != null ? GoldLight : Dim, TextAlignmentOptions.Center, 16);
+        var cl = Label(cell.transform, caption, 12, isBad ? Bad : mine != null ? GoldLight : Dim, TextAlignmentOptions.Center, 16);
         cl.enableWordWrapping = false; Clip(cl);
     }
 
     private static void KeyCellIn(Transform cell, string text, bool mine, bool bad, Action click, float w)
     {
         var empty = text == "—";
-        var colour = bad ? "#FF8C7A" : mine ? "#E8C772" : empty ? "#625E57" : "#E8E3D9";
+        var colour = click == null ? "#625E57" : bad ? "#FF8C7A" : mine ? "#E8C772" : empty ? "#625E57" : "#E8E3D9";
         var fill = click == null ? Well : bad ? BadBg : mine ? GoldDark : empty ? Well : Panel2;
         var b = Button(cell, $"<color={colour}>{(empty ? text : $"<b>{text}</b>")}</color>", () => click?.Invoke(), w, 30, fill);
         var l = b.GetComponentInChildren<TextMeshProUGUI>();
         l.fontSize = 14.5f; l.enableWordWrapping = false;
         Place(l.rectTransform, Vector2.zero, Vector2.one, new Vector2(2, 1), new Vector2(-2, -1));
         var rt = b.GetComponent<RectTransform>();
-        if (bad) Frame(rt, "Generic_Frame_ChamferedEdge_5px", 2.2f, Bad);
-        else if (mine) ActiveFrame(rt);
+        if (bad && click != null) Frame(rt, "Generic_Frame_ChamferedEdge_5px", 2.2f, Bad);
+        else if (mine && click != null) ActiveFrame(rt);
         else if (empty || click == null) Frame(rt, "Generic_Frame_ChamferedEdge_5px", 2.2f, Line);
     }
 
@@ -3212,27 +3389,27 @@ public static class Editor
         if (mine != null) Button(r, "Game key", () => Edit(pp => { if (queue) pp.QueueModifier = ""; else pp.GameActionKeys.Remove(path); }), 90, 30);
     }
 
-    private static void KeyRow(Transform parent, string label, string value, Action<Profile, string> set, string mod = null)
+    private static void KeyRow(Transform parent, string label, string value, Action<Profile, string> set, string mod = null, bool locked = false)
     {
         var r = Row(parent, 28);
         r.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
         var target = mod == null ? null : "mod:BetterHotkeys/" + mod;
-        var bad = target != null && _conflicted.Contains(target);
+        var bad = !locked && target != null && _conflicted.Contains(target);
         if (target != null) MarkRow(r, target, "globalRight");
-        Label(r, bad ? $"<color=#FF8C7A><b>{I18n.T(label)}</b></color>" : label, 14.5f, Text, TextAlignmentOptions.Left, 26, 300);
-        var set1 = !string.IsNullOrEmpty(value);
-        KeyCell(r, set1 ? Chord.Parse(value).ToString() : "—", set1, bad, () => StartCapture(label, false,
+        Label(r, bad ? $"<color=#FF8C7A><b>{I18n.T(label)}</b></color>" : label, 14.5f, locked ? Dim : Text, TextAlignmentOptions.Left, 26, 300);
+        var set1 = !locked && !string.IsNullOrEmpty(value);
+        KeyCell(r, set1 ? Chord.Parse(value).ToString() : "—", set1, bad, locked ? null : () => StartCapture(label, false,
             (c, _) => Edit(pp => set(pp, c.Valid ? c.ToProfileString() : ""))), false);
         ClearX(r, set1 ? () => Edit(pp => set(pp, "")) : null);
     }
 
-    private static void ModRow(Transform parent, string label, string value, Action<Profile, string> set, bool combo = false)
+    private static void ModRow(Transform parent, string label, string value, Action<Profile, string> set, bool combo = false, bool locked = false)
     {
         var r = Row(parent, 28);
         r.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
-        Label(r, label, 14.5f, Text, TextAlignmentOptions.Left, 26, 300);
-        var set1 = !string.IsNullOrEmpty(value);
-        KeyCell(r, set1 ? value : $"{I18n.T("game")} / {I18n.T("off")}", set1, false, () => StartCapture(label, true,
+        Label(r, label, 14.5f, locked ? Dim : Text, TextAlignmentOptions.Left, 26, 300);
+        var set1 = !locked && !string.IsNullOrEmpty(value);
+        KeyCell(r, set1 ? value : $"{I18n.T("game")} / {I18n.T("off")}", set1, false, locked ? null : () => StartCapture(label, true,
             (c, _) => { var v = _comboText ?? ModifierText(c); Edit(pp => set(pp, v)); }, combo), false);
         ClearX(r, set1 ? () => Edit(pp => set(pp, "")) : null);
     }
@@ -3478,27 +3655,27 @@ public static class Editor
 
     /// <summary>A default: its name, then its value. On/off is a pair with antique brass on the chosen one; any
     /// other value is a crisp iron button that goes to the next value.</summary>
-    private static void Toggle(Transform parent, string text, Action click)
+    private static void Toggle(Transform parent, string text, Action click, bool locked = false)
     {
         var cut = text.IndexOf(": ", StringComparison.Ordinal);
-        _clicks["toggle|" + (cut < 0 ? text : text.Substring(0, cut))] = click; // (tests)
-        if (cut < 0) { Button(parent, text, click, 520, 30); return; }
+        if (!locked) _clicks["toggle|" + (cut < 0 ? text : text.Substring(0, cut))] = click; // (tests)
+        if (cut < 0) { Button(parent, text, locked ? () => { } : click, 520, 30, locked ? Off : Panel2); return; }
         var value = text.Substring(cut + 2);
         var r = Row(parent, 27);
         var h = r.GetComponent<HorizontalLayoutGroup>();
         h.childAlignment = TextAnchor.MiddleLeft; h.spacing = 4;
-        var l = Label(r, text.Substring(0, cut), 14, Text, TextAlignmentOptions.Left, 26, 274);
+        var l = Label(r, text.Substring(0, cut), 14, locked ? Dim : Text, TextAlignmentOptions.Left, 26, 274);
         l.enableWordWrapping = false; Clip(l);
         if (value == "on" || value == "off")
         {
             foreach (var v in new[] { "off", "on" })
             {
-                var b = Button(r, v, () => { if (v != value) click(); }, 100, 26, Panel2, active: v == value);
+                var b = Button(r, v, () => { if (!locked && v != value) click(); }, 100, 26, locked ? Off : Panel2, active: !locked && v == value);
                 b.GetComponentInChildren<TextMeshProUGUI>().fontSize = 13.5f;
             }
             return;
         }
-        var c = Button(r, $"{value}  <color=#9C968B>›</color>", click, 204, 26, Panel2);
+        var c = Button(r, locked ? value : $"{value}  <color=#9C968B>›</color>", locked ? () => { } : click, 204, 26, locked ? Off : Panel2);
         c.GetComponentInChildren<TextMeshProUGUI>().fontSize = 13.5f;
     }
 

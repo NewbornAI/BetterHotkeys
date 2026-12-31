@@ -79,6 +79,48 @@ public static class Engine
         catch { /* best-effort */ }
     }
 
+    private static void AfterProfileReload()
+    {
+        ResetConflictReport();
+        GameState.ResetAutoCastAttempts();
+        if (Profile.UnfairOff)
+        {
+            QuickCast.Disarm();
+            BuildingsBar.ResetBattle();
+            GalleryPicks.ResetBattle();
+        }
+        if (Profile.Disabled)
+        {
+            ModifierGuard.Release();
+            HudBadges.RestoreAll();
+            foreach (var name in ShadowedGlobals)
+                if (Bindings.GlobalActions.TryGetValue(name, out var a)) try { a.Enable(); } catch { /* action gone */ }
+            ShadowedGlobals.Clear();
+            Card.Clear();
+            ManagedButtons.Clear();
+            CardUnit = null;
+            _held = null;
+            HeldModButtons.Clear();
+        }
+        ForceRebuild();
+        BuildMenuKeys.RefreshBadges();
+    }
+
+    /// <summary>Ranked state flipped (entered/left Multiplayer -> Ranked tab or ranked match).</summary>
+    internal static void OnRankedStateChanged()
+    {
+        GameState.ResetAutoCastAttempts();
+        if (Profile.UnfairOff)
+        {
+            QuickCast.Disarm();
+            BuildingsBar.ResetBattle();
+            GalleryPicks.ResetBattle();
+        }
+        ForceRebuild();
+        GameActions.Invalidate();
+        Editor.RefreshOnModeChange();
+    }
+
     /// <summary>Reload profile.json when it changed on disk, then rebuild the current card.</summary>
     public static bool ReloadIfChanged()
     {
@@ -87,10 +129,7 @@ public static class Engine
         if (t == _profileTime) return false;
         _profileTime = t;
         Profile = Profile.Load();
-        ResetConflictReport();
-        GameState.ResetAutoCastAttempts();
-        ForceRebuild();
-        BuildMenuKeys.RefreshBadges();
+        AfterProfileReload();
         Plugin.L.LogInfo("profile.json changed: reloaded.");
         try { ProfileChanged?.Invoke(); } catch (Exception e) { Plugin.L.LogError(e); }
         return true;
@@ -105,9 +144,7 @@ public static class Engine
         CardCache.Forget(); // the other folder has its own cards.json
         Profile = Profile.Load();
         try { _profileTime = File.GetLastWriteTimeUtc(Profile.FilePath); } catch { _profileTime = DateTime.MinValue; }
-        ResetConflictReport();
-        GameState.ResetAutoCastAttempts();
-        ForceRebuild();
+        AfterProfileReload();
         Plugin.L.LogInfo($"Profile folder: {Profile.Dir}{(dir == null ? " (the player's)" : " (tests)")}.");
         try { ProfileChanged?.Invoke(); } catch (Exception e) { Plugin.L.LogError(e); }
     }
@@ -273,7 +310,7 @@ public static class Engine
             }
             else if (string.Equals(orderId, "abi_attack_move", StringComparison.OrdinalIgnoreCase))
             {
-                e.QuickCast = Profile.QuickAttackMove;
+                e.QuickCast = !Profile.UnfairOff && Profile.QuickAttackMove;
             }
             Card.Add(e);
             ManagedButtons[b.Ptr] = e;
@@ -373,7 +410,7 @@ public static class Engine
 
     private static void CheckConflicts()
     {
-        var modifier = Modifier.Parse(Profile.AutoCastToggleModifier);
+        var modifier = Profile.UnfairOff ? default : Modifier.Parse(Profile.AutoCastToggleModifier);
         // The action maps are separate: the same key in InGameCommands and InGameCommandsWargear is vanilla.
         var taken = new Dictionary<(string Map, Chord Chord), CardEntry>();
         foreach (var e in Card) // strongest first
@@ -485,7 +522,7 @@ public static class Engine
             return false;
         }
         var kb = Keyboard.current;
-        if (kb != null && Modifier.Parse(Profile.AutoCastToggleModifier).Held(kb) && CanToggle(e)) return false;
+        if (!Profile.UnfairOff && kb != null && Modifier.Parse(Profile.AutoCastToggleModifier).Held(kb) && CanToggle(e)) return false;
         if (kb != null && ModifierGuard.Guards(e.Chord, kb))
         {
             if (down) Plugin.Dbg($"Game key for {e.OrderId} ({e.Slot}) ignored: {e.Chord} is another chord's key while its modifiers are held.");
@@ -526,7 +563,7 @@ public static class Engine
     public static void OnKeys(Keyboard kb)
     {
         bool ctrl = kb.ctrlKey.isPressed, shift = kb.shiftKey.isPressed, alt = kb.altKey.isPressed;
-        var mod = Modifier.Parse(Profile.AutoCastToggleModifier);
+        var mod = Profile.UnfairOff ? default : Modifier.Parse(Profile.AutoCastToggleModifier);
         var queueMod = QueueModifier();
         bool modHeld = mod.Valid && mod.Held(kb);
 

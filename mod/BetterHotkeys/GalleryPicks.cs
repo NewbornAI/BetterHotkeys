@@ -39,7 +39,7 @@ public static class GalleryPicks
         if (Time.unscaledTime < _next) return;
         _next = Time.unscaledTime + 0.1f;
         var main = GameState.Selection?.MainSelection ?? -1;
-        var all = Engine.Profile.AllBuildings ? Buildings.Selected().Where(b => Buildings.Restorer(b) != null).OrderBy(b => b).ToList() : new List<int>();
+        var all = !Engine.Profile.UnfairOff && Engine.Profile.AllBuildings ? Buildings.Selected().Where(b => Buildings.Restorer(b) != null).OrderBy(b => b).ToList() : new List<int>();
         var at = all.IndexOf(main);
         if (all.Count < 2 || at < 0) { if (_root != null || _hint != null) ResetBattle(); return; }
         if (_card == null)

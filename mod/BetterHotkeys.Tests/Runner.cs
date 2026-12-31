@@ -553,7 +553,7 @@ public class Runner
                 service.Apply(false, false);
                 yield return (float)N(step, "after", 4);
                 r.Expected = id;
-                r.Observed = $"{texts.CurrentTextLanguage?.LanguageId} ({texts.CurrentTextLanguage?.LanguageDisplayName}); the mod shows Chinese: {BetterHotkeys.I18n.Chinese}; of {string.Join(", ", names)}";
+                r.Observed = $"{texts.CurrentTextLanguage?.LanguageId} ({texts.CurrentTextLanguage?.LanguageDisplayName}); the mod shows: {BetterHotkeys.I18n.ActiveLanguage}; of {string.Join(", ", names)}";
                 r.Passed = texts.CurrentTextLanguage?.LanguageId == id;
                 break;
             }

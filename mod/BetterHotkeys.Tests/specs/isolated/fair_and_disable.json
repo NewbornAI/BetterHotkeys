@@ -1,0 +1,399 @@
+{
+  "name": "fair_and_disable",
+  "description": "Editor Fair and Disable buttons: Fair mode keeps custom hotkeys working while turning off and locking all unfair settings (mod hotkeys, modifiers, buildings bar, and per-ability cast/auto-cast/multicast); Disable switches the mod off completely so base game hotkeys take over; toggling back off restores the player's saved settings.",
+  "spot": [
+    145,
+    105,
+    15
+  ],
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 145,
+        "y": 105
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 152,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "AutoCastToggleModifier": "Alt",
+    "SelectAllArmy": "F6",
+    "StanceAggressive": "F5",
+    "BuildingsBar": true,
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Production_0": "F7"
+    },
+    "GenericUnitLayout": {
+      "Order_Slot_5": "Ctrl+F9"
+    },
+    "Units": {
+      "buildmenu:AdeptusMechanicus": {
+        "bdg_adm_production1_s1": {
+          "Key": "K"
+        }
+      }
+    },
+    "UpgradePlans": {
+      "unit_adm_skivanguard_radium_default": [
+        "upg_adm_skivanguard_plasmacaliv"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "Datasmith and Vanguard exist",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30
+    },
+    {
+      "do": "waitUntil",
+      "label": "Vanguard exists",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "normal mode: buildings bar is shown",
+      "after": 0.1,
+      "contains": [
+        "bar: bdg_adm_hq",
+        "bars on screen: 1"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "F6",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "normal mode: F6 selects combat army (Vanguard, not Datasmith)",
+      "what": "selection",
+      "include": [
+        "unit_adm_skivanguard"
+      ],
+      "exclude": [
+        "unit_adm_datasmith"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "normal mode: Global tab has Fair, Reset, Disable buttons"
+    },
+    {
+      "do": "assert",
+      "label": "Global tab shows Fair, Reset, Disable and bound F6 / C+F9",
+      "what": "uiText",
+      "contains": [
+        "Fair",
+        "Reset",
+        "Disable",
+        "F6",
+        "C+F9"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "1_global_normal"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Fair",
+      "label": "switch Fair mode on"
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode hides disabled mod hotkey F6 while keeping custom card key C+F9",
+      "what": "uiText",
+      "contains": [
+        "C+F9"
+      ],
+      "lacks": [
+        "F6",
+        "off (Fair mode)",
+        "Fair mode — keys only"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "2_global_fair"
+    },
+    {
+      "do": "editor",
+      "unit": "unit_adm_datasmith_standard_default",
+      "slot": "Order_Slot_5",
+      "tab": "units",
+      "label": "Fair mode: Datasmith Repair locks cast mode, auto-cast and multicast",
+      "contains": [
+        "Cast mode",
+        "Auto-cast at spawn",
+        "Ability multicast"
+      ]
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode: ability rows have no off-note clutter",
+      "what": "uiText",
+      "lacks": [
+        "off (Fair mode)"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "3_unit_fair"
+    },
+    {
+      "do": "editor",
+      "unit": "bdg_adm_hq_s1",
+      "slot": null,
+      "tab": "units",
+      "label": "Fair mode: Building (HQ) keeps custom production key F7"
+    },
+    {
+      "do": "screenshot",
+      "name": "4_building_fair"
+    },
+    {
+      "do": "editor",
+      "unit": "buildmenu:AdeptusMechanicus",
+      "faction": "AdeptusMechanicus",
+      "slot": null,
+      "label": "Fair mode: Build Menu keeps custom key K"
+    },
+    {
+      "do": "screenshot",
+      "name": "5_buildmenu_fair"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "Fair mode: buildings bar is hidden",
+      "after": 0.1,
+      "contains": [
+        "bars on screen: 0"
+      ]
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "F6",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode: F6 (Select all army) does nothing, Datasmith stays selected",
+      "what": "selection",
+      "include": [
+        "unit_adm_datasmith"
+      ],
+      "exclude": [
+        "unit_adm_skivanguard"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Alt+Ctrl+F9",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode: Alt + key does NOT toggle Repair auto-cast",
+      "what": "autocast",
+      "ability": "repair",
+      "unchanged": true,
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F9",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode: custom card hotkey Ctrl+F9 still fires Repair",
+      "what": "log",
+      "contains": "Key Ctrl+F9 -> abi_adm_datasmith_repair"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.4
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open Global tab before disabling"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "switch Disable on (replaces Fair mode)"
+    },
+    {
+      "do": "assert",
+      "label": "Disable mode hides custom keys F6 and C+F9 (shows base game keys instead)",
+      "what": "uiText",
+      "lacks": [
+        "F6",
+        "C+F9",
+        "mod off — base game hotkeys",
+        "off (mod disabled)",
+        "Fair mode — keys only"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "6_global_disabled"
+    },
+    {
+      "do": "editor",
+      "unit": "unit_adm_datasmith_standard_default",
+      "slot": "Order_Slot_5",
+      "tab": "units",
+      "label": "Disabled mode: unit tab shows base game key (not Ctrl+F9)"
+    },
+    {
+      "do": "assert",
+      "label": "Disabled mode: unit tab hides custom Ctrl+F9",
+      "what": "uiText",
+      "lacks": [
+        "Ctrl+F9",
+        "C+F9"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "7_unit_disabled"
+    },
+    {
+      "do": "editor",
+      "unit": "bdg_adm_hq_s1",
+      "slot": null,
+      "tab": "units",
+      "label": "Disabled mode: Building (HQ) shows base game keys (not F7)"
+    },
+    {
+      "do": "assert",
+      "label": "Disabled mode: HQ hides custom F7",
+      "what": "uiText",
+      "lacks": [
+        "F7"
+      ]
+    },
+    {
+      "do": "screenshot",
+      "name": "8_building_disabled"
+    },
+    {
+      "do": "editor",
+      "unit": "buildmenu:AdeptusMechanicus",
+      "faction": "AdeptusMechanicus",
+      "slot": null,
+      "label": "Disabled mode: Build Menu shows base game keys"
+    },
+    {
+      "do": "screenshot",
+      "name": "9_buildmenu_disabled"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F9",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Disabled mode: custom card hotkey Ctrl+F9 does NOT fire Repair",
+      "what": "log",
+      "lacks": "Key Ctrl+F9 -> abi_adm_datasmith_repair",
+      "since": "step"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open Global tab before re-enabling"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "re-enable the mod"
+    },
+    {
+      "do": "assert",
+      "label": "back in normal mode: custom keys F6 and C+F9 are visible again",
+      "what": "uiText",
+      "contains": [
+        "F6",
+        "C+F9"
+      ]
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "re-enabled: saved BuildingsBar setting is back",
+      "after": 0.1,
+      "contains": [
+        "bar: bdg_adm_hq",
+        "bars on screen: 1"
+      ]
+    }
+  ]
+}

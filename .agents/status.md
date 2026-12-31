@@ -2,7 +2,9 @@
 
 *The current release and its known limits.*
 
-Better Hotkeys 1.5 is the current release: tagged (v1.5), merged into master and uploaded to Nexus by the owner on 2026-12-28. New work goes into 1.6. (1.4: v1.4, 2026-12-27.) In 1.5: the buildings bar follows the game's UI size and the resolution (a player's report; screens above 1080p untested), sits on the unit bar's frame (checked on all four factions' HUDs) and fades with the HUD; the gallery card shows the Ctrl hint, in all 13 languages. The 1.4 settings are in Traditional Chinese too. Full suite 103/104 (20261228-070425), the one failure and the later changes rerun and passed.
+Better Hotkeys 1.6 is the current release (tagged v1.6, 2026-12-31): Fair mode and Disable buttons, multiplayer default Fair (overridable) and Ranked Fair lock, greyed-out disabled keys showing base game keys across all tabs, Korean and French editor localization (with Korean font loading), and a Reset confirmation dialog that actually resets all settings to default. Tested: `locale_zh_hant`, `locale_ko_kr`, `locale_fr_fr`, `fair_and_disable`, `reset_confirm` all passed.
+
+Better Hotkeys 1.5 (v1.5, 2026-12-28): the buildings bar follows the game's UI size and the resolution (a player's report; screens above 1080p untested), sits on the unit bar's frame (checked on all four factions' HUDs) and fades with the HUD; the gallery card shows the Ctrl hint, in all 13 languages. The 1.4 settings are in Traditional Chinese too. Full suite 103/104 (20261228-070425), the one failure and the later changes rerun and passed.
 
 1.4 also has: several buildings selected at once with their orders spread, ability multicast off by default, patches installed one by one, the editor's new background, and the fixes for a player's 1.3 log (false warnings, frame spikes at battle start and on rebinds; see the working agreement).
 

@@ -162,6 +162,7 @@ public static class GameActions
     {
         var p = Engine.Profile;
         var want = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (p.Disabled) return want;
         if (!string.IsNullOrWhiteSpace(p.QueueModifier)) want["QueueOrder"] = p.QueueModifier;
         if (!string.IsNullOrWhiteSpace(p.AddToSelectionModifier)) want["Control"] = p.AddToSelectionModifier;
         foreach (var (k, v) in p.GameActionKeys)

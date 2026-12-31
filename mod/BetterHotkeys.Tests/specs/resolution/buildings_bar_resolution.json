@@ -2,6 +2,7 @@
   "name": "buildings_bar_resolution",
   "description": "The buildings bar stays just above the unit bar's left end, at the HUD's own scale, on 16:9, 16:10, 4:3 and ultrawide screens, with small and large UI. Not part of --all: Unity remembers the window size in the registry.",
   "order": 77,
+  "needsGraphics": true,
   "spot": [
     305,
     -135,

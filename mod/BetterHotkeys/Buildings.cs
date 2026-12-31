@@ -122,7 +122,7 @@ public static class Buildings
     /// <summary>A command about to be queued. True: it was sent for other buildings instead.</summary>
     internal static bool OnCommand(KingArt.CommandStream.Control.ICommand cmd)
     {
-        if (!Engine.Profile.AllBuildings) return false;
+        if (Engine.Profile.UnfairOff || !Engine.Profile.AllBuildings) return false;
         var produce = cmd.TryCast<StartProductionCommand>();
         if (produce != null) return Spread(produce);
         var research = cmd.TryCast<StartResearchCommand>();
@@ -203,7 +203,7 @@ public static class Buildings
     /// no other Ctrl + key hotkey takes it meanwhile.</summary>
     internal static bool TakesCtrl(CardEntry e) => CardCache.IsProduction(e.Slot) && SeveralGalleries;
 
-    internal static bool SeveralGalleries => Engine.Profile.AllBuildings && Selected().Count(b => Restorer(b) != null) > 1;
+    internal static bool SeveralGalleries => !Engine.Profile.UnfairOff && Engine.Profile.AllBuildings && Selected().Count(b => Restorer(b) != null) > 1;
 
     /// <summary>The production panel waits for its own building to start an order before it sends the next one: an
     /// order that went to another building would hold it. Forget what it waits for.</summary>
@@ -228,7 +228,7 @@ public static class Buildings
     /// as the game's own building keys do. False: the game's (or the key's) usual single building.</summary>
     internal static bool SelectOrCycle(List<int> group)
     {
-        if (!Engine.Profile.AllBuildings || group.Count < 2) return false;
+        if (Engine.Profile.UnfairOff || !Engine.Profile.AllBuildings || group.Count < 2) return false;
         var twice = GlobalHotkeys.DoubleTap("buildings " + string.Join(",", group));
         var main = GameState.Selection.MainSelection;
         var now = MultiCast.Selected();
@@ -268,7 +268,7 @@ internal static class Patch_SelectNextStructure
     {
         try
         {
-            if (!Engine.Profile.AllBuildings) return true;
+            if (Engine.Profile.UnfairOff || !Engine.Profile.AllBuildings) return true;
             var list = __instance.GroupStructureSelectionService?.GetGroupStructures(group);
             var ids = new List<int>();
             for (var i = 0; list != null && i < list.Count; i++) if (!ids.Contains(list[i])) ids.Add(list[i]);

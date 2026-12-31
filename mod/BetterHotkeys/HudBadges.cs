@@ -11,8 +11,8 @@ namespace BetterHotkeys;
 
 public static class HudBadges
 {
-    /// <summary>Badges the mod wrote: ControlsInfo pointer → (chord shown, input action it was set for).</summary>
-    private static readonly Dictionary<IntPtr, (Chord chord, string action)> Written = new();
+    /// <summary>Badges the mod wrote: ControlsInfo pointer → (view-model, chord shown, input action it was set for).</summary>
+    private static readonly Dictionary<IntPtr, (ControlsInfoViewModel ci, Chord chord, string action)> Written = new();
     private static bool _restoring;
 
     /// <summary>Show this chord on the button's badge (default: no key, the badge hidden).</summary>
@@ -23,7 +23,7 @@ public static class HudBadges
         var action = Action(ci);
         if (!Written.TryGetValue(ci.Pointer, out var was) || !was.chord.Equals(chord) || was.action != action)
             Plugin.Dbg($"HUD badge {action}: {(chord.Valid ? chord.ToLabel() : "no key")}.");
-        Written[ci.Pointer] = (chord, action);
+        Written[ci.Pointer] = (ci, chord, action);
         Write(ci, chord);
     }
 
@@ -67,11 +67,35 @@ public static class HudBadges
         finally { _restoring = false; }
     }
 
+    /// <summary>Give every rewritten badge back to the game (used when the mod is disabled mid-battle).</summary>
+    public static void RestoreAll()
+    {
+        if (Written.Count == 0) return;
+        var all = new List<ControlsInfoViewModel>();
+        foreach (var entry in Written.Values) all.Add(entry.ci);
+        Written.Clear();
+        _restoring = true;
+        try
+        {
+            foreach (var ci in all)
+            {
+                if (ci == null || ci.WasCollected) continue;
+                try
+                {
+                    var action = ci._setInputAction;
+                    if (!string.IsNullOrEmpty(action)) ci.SetInputAction(action);
+                }
+                catch { /* gone */ }
+            }
+        }
+        finally { _restoring = false; }
+    }
+
     /// <summary>The game wrote a badge again (a new slot, a key rebound): keep the mod's key on it when it's still
     /// the same action; if the HUD reused the view-model for another action, stop overriding it.</summary>
     internal static void AfterGameSet(ControlsInfoViewModel ci)
     {
-        if (_restoring || ci == null || !Written.TryGetValue(ci.Pointer, out var entry)) return;
+        if (_restoring || (Engine.Profile?.Disabled ?? false) || ci == null || !Written.TryGetValue(ci.Pointer, out var entry)) return;
         var current = Action(ci);
         if (!string.IsNullOrEmpty(entry.action) && !string.IsNullOrEmpty(current) && current != entry.action)
         {

@@ -73,6 +73,7 @@ public static class QuickCast
     /// <summary>The next targeting mode opened within half a second is confirmed at the cursor.</summary>
     public static void Arm(string what, string unit)
     {
+        if (Engine.Profile.UnfairOff) return;
         _armedFor = what;
         _armedAt = Time.unscaledTime;
         _selectionAtArm = Plugin.DebugLog.Value ? Selection() : null;
@@ -88,6 +89,7 @@ public static class QuickCast
         Func<string> describe = null)
     {
         _lastTargeting = Time.unscaledTime;
+        if (Engine.Profile.UnfairOff) return;
         if (_pending != null && !_pending.Released && _pending.ActivatedFrame == Time.frameCount &&
             !_pending.Mode.WasCollected && _pending.Mode.Pointer == mode.Pointer) return; // base + derived Activate
         if (_armedFor == null || Time.unscaledTime - _armedAt > ArmWindow) return;

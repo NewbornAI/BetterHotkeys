@@ -28,6 +28,7 @@ tools/run_tests.sh smoke upgrade_plan    # some specs
 tools/run_tests.sh --all                 # specs/ and specs/isolated/
 tools/run_tests.sh --quit smoke          # close the game at the end of this call
 tools/run_tests.sh --stop                # quit the harness game, restore everything
+tools/run_tests.sh --headless smoke      # no window, no graphics, in a private copy of the game
 ```
 
 Results: `mod/BetterHotkeys.Tests/results/<time>/summary.txt` (human), `results.json` (every step: expected,
@@ -45,7 +46,35 @@ The harness game is silent for as long as the harness runs in it, tests or idle:
 `AudioListener.volume` to 0 (a runtime value, never saved, so `config.dat` is untouched and the next normal launch
 has its sound). Only the first seconds of a launch, before the harness loads, can be heard.
 
-What the launcher does:
+### Headless
+
+`--headless` plays the specs without a window or graphics. It never takes the focus and doesn't use the installed
+game: `tools/headless.sh` makes a private copy with its own `config.dat`, BepInEx folder and Proton prefix in
+`~/.cache/bh_headless` (about 1 GB, large files are links) on the first use and again after a game update.
+Steam has to be running. The game closes at the end; `--keep` leaves it open for the next headless call.
+
+The full suite runs fastest as two games side by side, which needs 18 GB of free memory:
+
+```sh
+tools/run_tests.sh --headless --all --part 1/2 & tools/run_tests.sh --headless --all --part 2/2 & wait
+```
+
+- **Some specs need graphics.** They have `"needsGraphics": true`, and a headless run lists them as skipped. Run them
+  without `--headless` before a release.
+- **No screenshots.** Nothing is drawn, so the `screenshot` steps save nothing. To judge how something looks, use a normal run.
+- **The screen is 1434 x 754** on a 1920 x 1080 desktop and can't be changed. Give cursor positions as `world`, or as shares of the screen.
+- The test host adds the keyboard and the mouse, which the game doesn't have without graphics (`VirtualInput.cs`), and skips
+  the drawing code that would crash (`NoGraphics.cs`, from the DoW-study test bench). After a game update it may refuse
+  with "another build of UnityPlayer.dll"; normal runs still work then.
+- A game that has grown past 10 GB is started again before the next mission.
+
+### Profile guard
+
+In every run, headless or not, the test host blocks what the game saves or sends at the end of a match: statistics,
+achievements, the result and telemetry (`ProfileGuard.cs`). The end sequence and result screen still play. If the guard can't
+be installed, no test runs. A match you start yourself in an idle harness game counts as usual.
+
+### What the launcher does
 
 1. Refuses to do anything while a `DawnOfWar4.exe` runs without a live harness heartbeat
    (`BetterHotkeys.Tests/status.json`, rewritten every 2 s): that is the player's game. It never kills a process
@@ -133,6 +162,7 @@ mod)` instead of reporting a mod failure. Do the same for any other faction-gate
   "description": "…",
   "spot": [-176, 12, 25],                // x, y, radius: this test's units
   "timeoutSeconds": 180,
+  "needsGraphics": true,                 // skipped by --headless (exact layout or resolution); leave out otherwise
   "order": 50,                           // batch order (then name); tests that change slot-wide state go last
   "arena": {                             // merged with the other specs of the batch
     "playerFaction": "AdeptusMechanicus", "enemyFaction": "Necron",   // first spec decides
@@ -276,6 +306,9 @@ The table below highlights selected specs. Every `specs/*.json` is also run by d
 | `isolated/auto_group_new_game` | run alone: an auto group saved in the profile fills itself in a new battle; the editor shows the Ctrl+Shift modifier |
 | `isolated/wargear_menu_keys` | Chronomancer and Wraiths with shared card/wargear keys: Wraiths' 7 `Wargear_Slot` buttons (repeated options included), no cross-map blocking, the HUD badges showing the engine's key, and the editor's matching menu grid |
 | `locale_zh_hant` | with the game really in zh-TW, every setting of the Global tab is in Traditional Chinese, with no language setting and none of the mod's own wording where the game has a term |
+| `locale_ko_kr` | with the game really in ko-KR, every setting of the Global tab is in Korean, matching the game's own vocabulary and updating the Close button on language switch |
+| `locale_fr_fr` | with the game really in fr-FR, every setting of the Global tab is in French, matching the game's own vocabulary and updating the Close button on language switch |
+| `isolated/reset_confirm` | clicking Reset opens a confirmation dialog ("Resets all settings to default. Are you sure ?") with Yes / No; No preserves settings, Yes resets all profile settings, overrides, plans and game key rebinds to defaults |
 
 Not covered by the harness: deploying a reserve unit (only the key path is; deployment was tested by hand in
 skirmish). In skirmish only Space Marines and Necrons have reserves: Space Marines press the reserve key, then
