@@ -23,7 +23,7 @@ internal static class PlayerCommands
         var battle = Battle.Instance;
         if (battle == null || GameState.BattleManager == null) return sent;
         var slot = GameState.BattleManager.LocalPlayerBattleSlotId;
-        var selected = MultiCast.Selected();
+        var selected = MultiCast.MainLast(MultiCast.Selected(), GameState.Selection?.MainSelection ?? -1);
         var any = false;
         MultiCast.Inside = true; // our own RequestUseAbility must not be redistributed by multicast
         try

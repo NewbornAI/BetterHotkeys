@@ -13,6 +13,10 @@ namespace BetterHotkeys;
 public static class ModifierGuard
 {
     private static readonly Dictionary<IntPtr, InputAction> Off = new();
+    /// <summary>Maps left with no enabled action by the guard itself: Unity then reads the map as disabled, as if the
+    /// game had switched it off. The game has a Ctrl chord on each of the ten build menu slot keys, so Ctrl alone
+    /// empties InGameCommandsBuilding.</summary>
+    private static readonly HashSet<IntPtr> Emptied = new();
     private static (bool ctrl, bool shift, bool alt) _held;
     private static float _nextScan;
 
@@ -119,10 +123,26 @@ public static class ModifierGuard
         return GuardedKeys(ctrl, shift, alt).Contains(own.Key);
     }
 
-    private static void Scan(bool ctrl, bool shift, bool alt)
+    private static bool _warm;
+
+    /// <summary>In the menus: runs a scan's reading part once, switching nothing. The first modifier press of a battle
+    /// took 10-20 ms, most of it this code being run for the first time.</summary>
+    internal static void WarmUp()
     {
-        var keys = GuardedKeys(ctrl, shift, alt);
-        HotkeyRunner.Part("guard: keys");
+        if (_warm || Loca.CurrentLanguageId == null) return; // (the game is still starting)
+        _warm = true;
+        try
+        {
+            GuardedKeys(true, false, false);
+            Wanted(new HashSet<InputKey> { new InputKey(Key.F24) });
+            Signature();
+        }
+        catch (Exception e) { Plugin.Dbg($"Modifier guard: not warmed up: {e.Message}"); }
+    }
+
+    /// <summary>The plain-key actions on these keys: enabled ones, and those the guard already holds off.</summary>
+    private static Dictionary<IntPtr, InputAction> Wanted(HashSet<InputKey> keys)
+    {
         var want = new Dictionary<IntPtr, InputAction>();
         if (keys.Count > 0)
         {
@@ -148,6 +168,14 @@ public static class ModifierGuard
                 catch { Off.Remove(ptr); }
             }
         }
+        return want;
+    }
+
+    private static void Scan(bool ctrl, bool shift, bool alt)
+    {
+        var keys = GuardedKeys(ctrl, shift, alt);
+        HotkeyRunner.Part("guard: keys");
+        var want = Wanted(keys);
         HotkeyRunner.Part("guard: want");
         foreach (var (ptr, a) in Off.ToList())
             if (!want.ContainsKey(ptr)) { Enable(a); Off.Remove(ptr); }
@@ -155,7 +183,12 @@ public static class ModifierGuard
         foreach (var (ptr, a) in want)
             if (!Off.ContainsKey(ptr))
             {
-                try { a.Disable(); } catch { continue; }
+                try
+                {
+                    a.Disable();
+                    if (a.actionMap != null && !a.actionMap.enabled) Emptied.Add(a.actionMap.Pointer);
+                }
+                catch { continue; }
                 Off[ptr] = a;
                 (switched ??= new()).Add(a);
             }
@@ -178,6 +211,7 @@ public static class ModifierGuard
     {
         foreach (var a in Off.Values) Enable(a);
         Off.Clear();
+        Emptied.Clear();
         _held = default;
         _lastLine = null;
     }
@@ -189,8 +223,10 @@ public static class ModifierGuard
         {
             // A global the card shadows stays off (Engine.ApplyShadowing owns it).
             if (Engine.IsShadowed(a.name) || Engine.IsShadowed($"{a.actionMap?.name}/{a.name}")) return;
-            // The game switched the whole map off meanwhile (a menu closed): leave it off.
-            if (a.actionMap != null && !a.actionMap.enabled) return;
+            // The game switched the whole map off meanwhile (a menu closed): leave it off. Not a map that reads as
+            // off only because the guard took its last action (in battle: the menus have no use for it).
+            if (a.actionMap != null && !a.actionMap.enabled &&
+                (!Emptied.Contains(a.actionMap.Pointer) || KingArt.BattleLib.Battle.Instance == null)) return;
             a.Enable();
         }
         catch { /* gone */ }

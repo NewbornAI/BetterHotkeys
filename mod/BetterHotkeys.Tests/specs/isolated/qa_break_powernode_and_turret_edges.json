@@ -1,0 +1,188 @@
+{
+  "name": "qa_break_powernode_and_turret_edges",
+  "description": "Adversarial: Power Node shared-key generator queueing under Fair mode, Disable/re-enable, 4th press no-cancel, and verifying non-PowerNode multi-slot building (Small Turret) still flags a conflict when two upgrade places share one key.",
+  "order": 93,
+  "spot": [159, 95, 45],
+  "arena": {
+    "aiOff": true,
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 157,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Skill_0": "Backquote",
+      "InGameStructureCommands/Structure_Skill_1": "Backquote",
+      "InGameStructureCommands/Structure_Skill_2": "Backquote"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_powernode_open_s1",
+      "at": [[170, 85]]
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_turretsmall_cognishvystubber_s1",
+      "at": [[145, 85]]
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "snapshot",
+      "name": "structures_ready"
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_turretsmall",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "Small Turret second upgrade slot IS blocked (conflict, not shared like Power Node)",
+      "what": "card",
+      "contains": [
+        "Structure_Skill_0",
+        "Structure_Skill_1",
+        "blocked True"
+      ],
+      "timeout": 3
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Fair",
+      "label": "turn Fair mode ON"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_powernode_open_s1",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "under Fair mode, Power Node generators still share Backquote without blocking",
+      "what": "card",
+      "contains": [
+        "upg_adm_powergenerator1 chord ` blocked False owned False passive False shown `",
+        "upg_adm_powergenerator2 chord ` blocked False owned False passive False shown `",
+        "upg_adm_powergenerator3 chord ` blocked False owned False passive False shown `"
+      ],
+      "timeout": 3
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 0.8,
+      "label": "4th press must not cancel any generator"
+    },
+    {
+      "do": "assert",
+      "label": "generator 1 still upgrading/installed after 4th press",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator1",
+      "total": 1,
+      "timeout": 3
+    },
+    {
+      "do": "assert",
+      "label": "generator 2 still upgrading/installed after 4th press",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator2",
+      "total": 1,
+      "timeout": 3
+    },
+    {
+      "do": "assert",
+      "label": "generator 3 still upgrading/installed after 4th press",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator3",
+      "total": 1,
+      "timeout": 3
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "turn Disable ON"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "assert",
+      "label": "no exceptions across Fair/Disable/PowerNode/Turret sequence",
+      "what": "log",
+      "since": "structures_ready",
+      "contains": "Exception",
+      "absent": true
+    }
+  ]
+}

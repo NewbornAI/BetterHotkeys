@@ -154,6 +154,7 @@ public static class Editor
                 if (_root == null || _root.WasCollected) Build();
                 _root.SetActive(true);
                 _unblockOnRelease = false;
+                ModifierGuard.Release(); // the editor's key has Ctrl: what the guard holds off must be on to be blocked and given back
                 BlockGameInput(true);
                 Bindings.ForgetAnywhere();
                 GameKeys.Forget();
@@ -554,6 +555,7 @@ public static class Editor
     private static void DoResetAll()
     {
         _confirmReset = false;
+        RankedGuard.ResetMultiplayerOverride(); // Fair on by default in multiplayer again
         var fresh = new Profile();
         if (Engine.Profile?.GameKeys != null)
             fresh.GameKeys = new Dictionary<string, string>(Engine.Profile.GameKeys);
@@ -562,6 +564,7 @@ public static class Editor
         Engine.SaveAndApply(fresh);
         HudBadges.RestoreAll();
         GameActions.EnsureApplied();
+        Bindings.ForgetAnywhere();
         GameKeys.Forget();
         var k = GameKeys.All();
         if (GameKeys.Complete(k)) GameKeys.TakeSnapshot(k);
@@ -678,6 +681,9 @@ public static class Editor
         change(p);
         Prune(p);
         Engine.SaveAndApply(p);
+        // Now, not when the editor closes: the window reads the live actions, which would still have the old keys.
+        GameActions.EnsureApplied();
+        Bindings.ForgetAnywhere();
         var applied = sw.ElapsedMilliseconds;
         _refreshedInCapture = true;
         Refresh();
@@ -3113,7 +3119,7 @@ public static class Editor
             }
         };
         Action resetKeys = () => { _confirmReset = true; Refresh(); };
-        Action toggleDisable = () => Edit(pp => { if (pp.Disabled) pp.Disabled = false; else { pp.Disabled = true; pp.FairMode = false; } });
+        Action toggleDisable = () => Edit(pp => pp.Disabled = !pp.Disabled); // Fair mode is kept for when the mod is back on
         _clicks["button|Fair"] = toggleFair;
         _clicks["button|Reset"] = resetKeys;
         _clicks["button|Disable"] = toggleDisable;

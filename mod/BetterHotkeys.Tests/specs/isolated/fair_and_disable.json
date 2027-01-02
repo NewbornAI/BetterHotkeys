@@ -29,7 +29,7 @@
     "StanceAggressive": "F5",
     "BuildingsBar": true,
     "GameActionKeys": {
-      "InGameStructureCommands/Structure_Production_0": "F7"
+      "InGameStructureCommands/Structure_Order_Slot_0": "F7"
     },
     "GenericUnitLayout": {
       "Order_Slot_5": "Ctrl+F9"
@@ -367,6 +367,23 @@
       "tab": "global",
       "click": "button|Disable",
       "label": "re-enable the mod"
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode was kept while disabled: F6 is still hidden",
+      "what": "uiText",
+      "contains": [
+        "C+F9"
+      ],
+      "lacks": [
+        "F6"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Fair",
+      "label": "turn Fair mode off"
     },
     {
       "do": "assert",

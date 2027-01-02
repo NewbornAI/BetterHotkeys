@@ -115,7 +115,8 @@ internal static class KeyConflicts
             .ToList();
         foreach (var family in slots.GroupBy(s => s.k.Map + "/" + SlotFamily(s.k.Action)))
         {
-            // Building upgrade places (Structure_Skill_0/1/2...) intentionally accept the same key to queue upgrades one by one.
+            // Building upgrade places (Structure_Skill_0/1/2...): a Power Node's generators may share one key, and these keys
+            // are for every building. A building where it is a conflict says so on its own card.
             if (family.Key.EndsWith("/Structure_Skill_", StringComparison.OrdinalIgnoreCase)) continue;
             foreach (var same in family.SelectMany(s => s.chords.Select(ch => (ch, s))).GroupBy(t => t.ch))
             {

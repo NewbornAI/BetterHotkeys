@@ -1,0 +1,261 @@
+{
+  "name": "qa_combo_powernode_shift_fair_turret",
+  "description": "Power Node shared-key generator queueing combined with Shift-queueing, Fair mode, Disable/Enable cycling, and a non-PowerNode multi-slot building (AdMech Small Turret) in the same battle.",
+  "order": 90,
+  "spot": [
+    159,
+    95,
+    40
+  ],
+  "arena": {
+    "aiOff": true,
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 157,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Skill_0": "Backquote",
+      "InGameStructureCommands/Structure_Skill_1": "Backquote",
+      "InGameStructureCommands/Structure_Skill_2": "Backquote"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_powernode_open_s1",
+      "at": [
+        [
+          170,
+          85
+        ]
+      ],
+      "setup": true
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_turretsmall_cognishvystubber_s1",
+      "at": [
+        [
+          155,
+          85
+        ]
+      ],
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_powernode_open_s1",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "assert",
+      "what": "card",
+      "contains": [
+        "upg_adm_powergenerator1 chord ` blocked False owned False passive False shown `",
+        "upg_adm_powergenerator2 chord ` blocked False owned False passive False shown `",
+        "upg_adm_powergenerator3 chord ` blocked False owned False passive False shown `"
+      ],
+      "label": "Power Node: all three generator slots share Backquote without conflict",
+      "timeout": 3
+    },
+    {
+      "do": "press",
+      "keys": "Shift+Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator1",
+      "total": 1,
+      "timeout": 3,
+      "label": "Shift+Backquote queues generator 1"
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator2",
+      "total": 0,
+      "timeout": 3,
+      "label": "Shift+Backquote does not start generator 2"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open editor before Fair"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Fair",
+      "label": "enable Fair mode"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator2",
+      "total": 1,
+      "timeout": 3,
+      "label": "Fair mode: Backquote still queues generator 2"
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator3",
+      "total": 0,
+      "timeout": 3,
+      "label": "Fair mode: Backquote does not start generator 3"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open editor before Disable"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "disable mod"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator3",
+      "total": 0,
+      "timeout": 3,
+      "label": "Disabled: Backquote does NOT queue generator 3"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open editor before re-enable"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "re-enable mod"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator3",
+      "total": 1,
+      "timeout": 3,
+      "label": "Re-enabled: Backquote queues generator 3"
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator1",
+      "total": 1,
+      "timeout": 3,
+      "label": "Re-enabled: generator 1 was not cancelled"
+    },
+    {
+      "do": "snapshot",
+      "name": "before_turret"
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_turretsmall",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "assert",
+      "what": "card",
+      "contains": [
+        "blocked True"
+      ],
+      "label": "Non-PowerNode multi-slot building (Small Turret) flags conflict on shared Backquote",
+      "timeout": 3
+    },
+    {
+      "do": "assert",
+      "what": "log",
+      "since": "before_turret",
+      "contains": "both use `",
+      "label": "Small Turret logs shared-key conflict"
+    }
+  ]
+}

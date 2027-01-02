@@ -20,15 +20,41 @@ public static class BuildMenuKeys
     private static readonly List<IntPtr> Dead = new();
     private static Profile _cacheProfile;
     private static string _faction;
+    private static IntPtr _itemLayer; // the input layer of the item seen last
 
     public static void Track(ConstructionItemViewModel vm)
     {
         if (vm == null) return;
+        DropReplaced(vm);
         if (Items.TryAdd(vm.Pointer, vm)) Plugin.Dbg($"Build menu item seen: {vm.Identifier ?? vm._identifier} ({vm._inputAction}).");
         else Items[vm.Pointer] = vm;
         CachedChords.Remove(vm.Pointer);
         var own = CachedKeyOf(vm.Pointer, vm);
         if (own.Valid) HudBadges.Set(vm, own); else HudBadges.Restore(vm);
+    }
+
+    /// <summary>The pause menu makes the game build its HUD again: a new menu, new items and a new input layer of the
+    /// same name. The old items are never unregistered, so they still read as live: forget those on a replaced layer.</summary>
+    private static void DropReplaced(ConstructionItemViewModel added)
+    {
+        var layer = added._inputLayer;
+        if (layer == null) return;
+        if (layer.Pointer == _itemLayer) return; // the rest of the same menu
+        _itemLayer = layer.Pointer;
+        string group = layer.Group, id = layer.Id;
+        Dead.Clear();
+        foreach (var (ptr, vm) in Items)
+        {
+            try
+            {
+                var l = vm == null || vm.WasCollected ? null : vm._inputLayer;
+                if (l == null || (l.Pointer != layer.Pointer && l.Group == group && l.Id == id)) Dead.Add(ptr);
+            }
+            catch { Dead.Add(ptr); }
+        }
+        foreach (var ptr in Dead) { Items.Remove(ptr); CachedChords.Remove(ptr); }
+        if (Dead.Count > 0) Plugin.Dbg($"Build menu built again by the game: {Dead.Count} old items dropped.");
+        Dead.Clear();
     }
 
     /// <summary>Re-apply build-menu badges after a profile or keyboard-layout change.</summary>
@@ -110,7 +136,7 @@ public static class BuildMenuKeys
 
     private static bool _drawnNoted;
 
-    public static void ResetBattle() { _drawnNoted = false; Items.Clear(); CachedChords.Clear(); _cacheProfile = null; _faction = null; }
+    public static void ResetBattle() { _drawnNoted = false; _itemLayer = default; Items.Clear(); CachedChords.Clear(); _cacheProfile = null; _faction = null; }
 
     /// <summary>The player's faction (its build menu), once per battle.</summary>
     private static string Faction() => _faction ??= BuildMenuCheck.LocalFaction();

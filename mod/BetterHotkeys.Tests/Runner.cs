@@ -294,6 +294,8 @@ public class Runner
         if (Now - _phaseSince > 300) { Results.Error($"The battle wasn't ready 300s after loading began (state {st}, ready {Probes.BattleReady})."); EndRequest(); }
     }
 
+    private string _openKey;
+
     private void StartTest()
     {
         Test = Request.Tests[_testIndex];
@@ -305,6 +307,10 @@ public class Runner
         KeyInjector.ReleaseAll();
         RestoreNativeGameKeys();
         BetterHotkeys.BuildMenuCheck.LayoutCheck = false;
+        // (the editor's Reset puts its own key back to the default)
+        BetterHotkeys.Editor.TestOpenKey(_openKey ??= BetterHotkeys.Editor.OpenKey.Value);
+        BetterHotkeys.RankedGuard.TestForceMultiplayer = null;
+        BetterHotkeys.RankedGuard.ResetMultiplayerOverride();
         BetterHotkeys.Plugin.DebugLog.Value = true; // (a test may switch it off through the editor)
         Results.BeginTest(Test);
         TestPlugin.UseProfile(Test.Profile);
@@ -581,6 +587,22 @@ public class Runner
                 break;
             }
 
+            case "multiplayer":
+            {
+                // "on": the mod takes this skirmish for a multiplayer match; "fair": whether Fair mode must be in effect.
+                var on = B(step, "on") != false;
+                if ((BetterHotkeys.RankedGuard.TestForceMultiplayer ?? false) != on)
+                {
+                    BetterHotkeys.RankedGuard.TestForceMultiplayer = on ? true : null;
+                    BetterHotkeys.RankedGuard.ResetMultiplayerOverride();
+                    BetterHotkeys.Engine.OnRankedStateChanged();
+                }
+                var fair = BetterHotkeys.Engine.Profile.EffectiveFair;
+                if (B(step, "fair") is { } want) { r.Passed = fair == want; r.Expected = $"Fair {want}"; }
+                r.Observed = $"multiplayer {on}, Fair {fair}";
+                break;
+            }
+
             case "buildMenuLayoutCheck":
                 BetterHotkeys.BuildMenuCheck.LayoutCheck = B(step, "on") != false;
                 r.Message = $"build menu layout check {(BetterHotkeys.BuildMenuCheck.LayoutCheck ? "on" : "off")}";
@@ -595,7 +617,9 @@ public class Runner
                 var type = Enum.TryParse<EntityType>(S(step, "type", "Unit"), true, out var et) ? et : EntityType.Unit;
                 var all = Probes.Own(unit, B(step, "anywhere") == true ? null : Test.Spot, type);
                 var ids = count < 0 ? all.Skip(skip).ToList() : all.Skip(skip).Take(count).ToList();
-                Probes.Select(ids);
+                // "also": every own unit of this kind too, after them (the first one selected is the main selection).
+                if (S(step, "also") is { } also) Probes.Select(ids.Concat(Probes.Own(also, Test.Spot, type).Except(ids)).ToList());
+                else Probes.Select(ids);
                 r.Observed = $"{ids.Count} of {all.Count} '{unit}': {string.Join(", ", ids.Select(i => $"#{i} {Probes.Id(i)}"))}";
                 if (ids.Count < Math.Max(count, 0)) { r.Passed = false; r.Message = "not enough units to select"; }
                 yield return 0.5f; // let the HUD build the card

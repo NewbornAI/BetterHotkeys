@@ -1,0 +1,247 @@
+{
+  "name": "qa_break_modifier_guard_pause_chat",
+  "description": "Adversarial: probe ModifierGuard.Emptied across pause menu (Ctrl down -> Escape -> Ctrl up), Ctrl -> Ctrl+Shift -> Ctrl -> release modifier dance, chat typing with Ctrl held, and 3x rapid pause/unpause with custom build menu item key.",
+  "order": 92,
+  "profile": {
+    "AutoCastByDefault": [],
+    "Units": {
+      "buildmenu:Necron": {
+        "bdg_nec_production1_s1": {
+          "Key": "G"
+        }
+      }
+    }
+  },
+  "arena": {
+    "playerFaction": "Necron",
+    "enemyFaction": "AdeptusMechanicus"
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "setResource",
+      "type": "Dominion",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "snapshot",
+      "name": "battle_ready"
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 0.8
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.8,
+      "label": "open pause menu while Ctrl is held and InGameCommandsBuilding is in ModifierGuard.Emptied"
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "game is paused",
+      "what": "appState",
+      "equals": "Paused"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.2,
+      "label": "unpause"
+    },
+    {
+      "do": "assert",
+      "label": "game resumed",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 0.8
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftShift"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftShift"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "P",
+      "after": 0.8,
+      "label": "unbound slot key P (Building_Slot_2) still works after Ctrl -> Ctrl+Shift -> Ctrl -> none"
+    },
+    {
+      "do": "assert",
+      "label": "build menu slot key P opens placement after modifier dance",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.5
+    },
+    {
+      "do": "chat"
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "press",
+      "keys": "Enter",
+      "after": 0.4
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "press",
+      "keys": "G",
+      "after": 0.4
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.0,
+      "label": "pause 1"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.0,
+      "label": "unpause 1"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.0,
+      "label": "pause 2"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.0,
+      "label": "unpause 2"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.0,
+      "label": "pause 3"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.0,
+      "label": "unpause 3"
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "G",
+      "after": 0.8,
+      "label": "custom build menu item key G after 3x pause/unpause"
+    },
+    {
+      "do": "assert",
+      "label": "item key G reaches current menu after 3x pause/unpause",
+      "what": "log",
+      "since": "press",
+      "contains": "Build menu key reached the current menu",
+      "timeout": 2
+    },
+    {
+      "do": "assert",
+      "label": "placement opens after 3x pause/unpause",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "assert",
+      "label": "no exceptions in log",
+      "what": "log",
+      "since": "battle_ready",
+      "contains": "Exception",
+      "absent": true
+    }
+  ]
+}

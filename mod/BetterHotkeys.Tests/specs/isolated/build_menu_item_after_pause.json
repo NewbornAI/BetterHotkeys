@@ -1,0 +1,165 @@
+{
+  "name": "build_menu_item_after_pause",
+  "description": "A build menu item's own key goes to the menu on screen after the pause menu was opened. The game builds its HUD again then, and the old items still read as live: the mod kept them and sent the key to the oldest (1.6.1).",
+  "order": 5,
+  "profile": {
+    "AutoCastByDefault": [],
+    "Units": {
+      "buildmenu:Necron": {
+        "bdg_nec_production1_s1": {
+          "Key": "G"
+        }
+      }
+    }
+  },
+  "arena": {
+    "playerFaction": "Necron",
+    "enemyFaction": "AdeptusMechanicus"
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "setResource",
+      "type": "Dominion",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "G",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "before pausing: the item of the menu on screen got the key",
+      "what": "log",
+      "since": "press",
+      "contains": "Build menu key reached the current menu",
+      "timeout": 2
+    },
+    {
+      "do": "assert",
+      "label": "before pausing: the placement opens",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 2
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "G",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "after the pause menu: the item of the menu on screen got the key",
+      "what": "log",
+      "since": "press",
+      "contains": "Build menu key reached the current menu",
+      "timeout": 2
+    },
+    {
+      "do": "assert",
+      "label": "after the pause menu: the placement opens",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 2
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "G",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "after a second time: the item of the menu on screen got the key",
+      "what": "log",
+      "since": "press",
+      "contains": "Build menu key reached the current menu",
+      "timeout": 2
+    },
+    {
+      "do": "assert",
+      "label": "after a second time: the placement opens",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    }
+  ]
+}

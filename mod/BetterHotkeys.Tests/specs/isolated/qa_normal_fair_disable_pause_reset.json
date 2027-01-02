@@ -1,0 +1,490 @@
+{
+  "name": "qa_normal_fair_disable_pause_reset",
+  "description": "Normal-user mid-match editor toggles combined with pause/resume and live gameplay verification: Fair mode + pause keeps custom keys and build menu keys working while unfair features stay off; Disable + pause restores base game keys in live play; Re-enable restores custom keys and BuildingsBar; Reset confirms and clears custom keys in live play (not just UI text).",
+  "order": 91,
+  "spot": [
+    145,
+    105,
+    20
+  ],
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 145,
+        "y": 105
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 152,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectAllArmy": "F6",
+    "BuildingsBar": true,
+    "GameActionKeys": {
+      "Gameplay/SelectHq": "F7"
+    },
+    "GenericUnitLayout": {
+      "Order_Slot_5": "Ctrl+F9"
+    },
+    "Units": {
+      "buildmenu:AdeptusMechanicus": {
+        "bdg_adm_pylon_s1": {
+          "Key": "K"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "Datasmith spawned",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "waitUntil",
+      "label": "Vanguard spawned",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 3000,
+      "tolerance": 100
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "normal mode: F7 selects HQ",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open Global tab before Fair"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Fair",
+      "label": "turn Fair mode on"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "paused in Fair mode",
+      "what": "appState",
+      "equals": "Paused"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 2
+    },
+    {
+      "do": "assert",
+      "label": "resumed in Fair mode",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "Fair mode after pause: buildings bar remains hidden",
+      "after": 0.1,
+      "contains": [
+        "bars on screen: 0"
+      ]
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "F6",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode after pause: F6 SelectAllArmy stays disabled",
+      "what": "selection",
+      "include": [
+        "unit_adm_datasmith"
+      ],
+      "exclude": [
+        "unit_adm_skivanguard"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "K",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode after pause: custom build menu item key K reaches current menu",
+      "what": "log",
+      "since": "press",
+      "contains": "Build menu key reached the current menu",
+      "timeout": 2
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode after pause: custom build menu item key K opens placement",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode after pause: F7 still selects HQ",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open Global tab before Disable"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "turn Disable on"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Disabled mode: custom F7 no longer selects HQ",
+      "what": "selection",
+      "include": [
+        "unit_adm_datasmith"
+      ],
+      "exclude": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "K",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Disabled mode: custom build menu key K does not fire",
+      "what": "log",
+      "since": "press",
+      "contains": "(build menu,",
+      "absent": true
+    },
+    {
+      "do": "press",
+      "keys": "O",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Disabled mode: base game build slot key O still opens placement",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.8
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "paused while Disabled",
+      "what": "appState",
+      "equals": "Paused"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 2
+    },
+    {
+      "do": "assert",
+      "label": "resumed while Disabled",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open Global tab before re-enabling"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "re-enable the mod after pause while disabled"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Fair",
+      "label": "Fair mode was kept: turn it off"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "re-enabled after pause: BuildingsBar is back",
+      "after": 0.1,
+      "contains": [
+        "bar: bdg_adm_hq",
+        "bars on screen: 1"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "F6",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "re-enabled after pause: F6 selects Vanguard again",
+      "what": "selection",
+      "include": [
+        "unit_adm_skivanguard"
+      ],
+      "exclude": [
+        "unit_adm_datasmith"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "re-enabled after pause: F7 selects HQ again",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "K",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "re-enabled after pause: custom build menu key K works again",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.8
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open Global tab before Reset"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Reset",
+      "label": "open Reset confirmation"
+    },
+    {
+      "do": "editor",
+      "click": "button|ConfirmResetYes",
+      "label": "confirm Reset"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "after Reset: BuildingsBar is off",
+      "after": 0.1,
+      "contains": [
+        "bars on screen: 0"
+      ]
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "after Reset: old custom F7 no longer selects HQ in live play",
+      "what": "selection",
+      "include": [
+        "unit_adm_datasmith"
+      ],
+      "exclude": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F9",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "after Reset: old custom Ctrl+F9 no longer fires Repair",
+      "what": "log",
+      "since": "press",
+      "contains": "Key Ctrl+F9 -> abi_adm_datasmith_repair",
+      "absent": true
+    }
+  ]
+}

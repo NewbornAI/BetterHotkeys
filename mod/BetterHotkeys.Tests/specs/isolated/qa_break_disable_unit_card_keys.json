@@ -1,0 +1,182 @@
+{
+  "name": "qa_break_disable_unit_card_keys",
+  "description": "Adversarial: GameActionKeys rebinds InGameCommands/Order_Slot_0 (Retreat) to F7, InGameCommands/ToggleCombatStyle to F6, and InGameStructureCommands/Structure_Order_Slot_0 to F8. Select Vanguard first (populating Bindings.Live), open editor, click Disable without closing, then switch to Units tab: unit card must show the game's own keys (F and N), not the stale F7 / F6. Also stress-tests rapid Disable/Fair/Reset-Cancel/Capture-Cancel/Escape.",
+  "order": 91,
+  "spot": [
+    145,
+    105,
+    20
+  ],
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 145,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "InGameCommands/Order_Slot_0": "F7",
+      "InGameCommands/ToggleCombatStyle": "F6",
+      "InGameStructureCommands/Structure_Order_Slot_0": "F8"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "Vanguard spawned",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_skivanguard",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "snapshot",
+      "name": "start_editor"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open editor Global tab"
+    },
+    {
+      "do": "editor",
+      "click": "button|Disable",
+      "label": "click Disable without closing editor"
+    },
+    {
+      "do": "editor",
+      "tab": "units",
+      "unit": "bdg_adm_hq_s1",
+      "label": "check HQ building card right after Disable"
+    },
+    {
+      "do": "assert",
+      "label": "HQ building card shows game's own key right after Disable (lacks F8)",
+      "what": "uiText",
+      "lacks": [
+        "F8"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "units",
+      "unit": "unit_adm_skivanguard_radium_default",
+      "label": "check Vanguard unit card right after Disable"
+    },
+    {
+      "do": "assert",
+      "label": "Vanguard unit card shows game's own Retreat & Style keys right after Disable (lacks F7 and F6)",
+      "what": "uiText",
+      "lacks": [
+        "F7",
+        "F6"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "return to Global tab"
+    },
+    {
+      "do": "editor",
+      "click": "button|Fair",
+      "label": "rapid toggle: Disable -> Fair"
+    },
+    {
+      "do": "editor",
+      "click": "button|Disable",
+      "label": "rapid toggle: Fair -> Disable"
+    },
+    {
+      "do": "editor",
+      "click": "button|Disable",
+      "label": "rapid toggle: Disable -> Enable"
+    },
+    {
+      "do": "editor",
+      "click": "button|Reset",
+      "label": "open Reset confirmation"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.3,
+      "label": "Escape cancels Reset confirmation without closing editor"
+    },
+    {
+      "do": "assert",
+      "label": "editor is still open after Escape cancelled Reset dialog",
+      "what": "uiText",
+      "contains": [
+        "Fair",
+        "Reset",
+        "Disable"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "action|InGameStructureCommands/Structure_Order_Slot_0",
+      "label": "open key capture popup",
+      "contains": [
+        "capture Demolish"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.3,
+      "label": "Escape cancels capture popup without closing editor"
+    },
+    {
+      "do": "assert",
+      "label": "editor is still open after Escape cancelled the capture",
+      "what": "uiText",
+      "contains": [
+        "Fair",
+        "Reset",
+        "Disable"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.5,
+      "label": "Escape closes editor without opening pause menu"
+    },
+    {
+      "do": "assert",
+      "label": "pause menu did not open when Escape closed editor",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "assert",
+      "label": "no exceptions during rapid editor state toggles",
+      "what": "log",
+      "since": "start_editor",
+      "contains": "Exception",
+      "absent": true
+    }
+  ]
+}

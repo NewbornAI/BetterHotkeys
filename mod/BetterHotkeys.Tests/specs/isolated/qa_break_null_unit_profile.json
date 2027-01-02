@@ -1,0 +1,95 @@
+{
+  "name": "qa_break_null_unit_profile",
+  "description": "Adversarial: profile with null dictionary entry in Units (valid JSON: {\"Units\": {\"unit_adm_skivanguard_radium_default\": null}}) plus invalid key names / bad multicast value. Tests whether Profile.Settings crashes with NullReferenceException and locks out the hotkey engine.",
+  "order": 90,
+  "spot": [145, 105, 20],
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 145,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "AbilityMulticast": "TotallyBogusMode",
+    "AutoCastToggleModifier": "NotAModifier",
+    "GameActionKeys": {
+      "Gameplay/SelectHq": "NotAKeyName",
+      "NoSuchMap/NoSuchAction": "F8"
+    },
+    "GenericUnitLayout": {
+      "Order_Slot_0": "Mouse1"
+    },
+    "Units": {
+      "unit_adm_skivanguard_radium_default": null
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "Vanguard spawned",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "snapshot",
+      "name": "before_select"
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_skivanguard",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "assert",
+      "label": "no NullReferenceException in log when building card with null unit entry",
+      "what": "log",
+      "since": "before_select",
+      "contains": "NullReferenceException",
+      "absent": true
+    },
+    {
+      "do": "assert",
+      "label": "Vanguard command card still built cleanly despite null Units entry",
+      "what": "card",
+      "contains": [
+        "Order_Slot_0"
+      ],
+      "timeout": 2
+    },
+    {
+      "do": "editor",
+      "tab": "units",
+      "unit": "unit_adm_skivanguard_radium_default",
+      "label": "open editor on unit with null Units entry"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "opening editor on unit with null Units entry causes no NullReferenceException",
+      "what": "log",
+      "since": "before_select",
+      "contains": "NullReferenceException",
+      "absent": true
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "name": "build_menu_after_ctrl",
+  "description": "The game's own build menu slot keys still work after Ctrl was held. The game has a Ctrl chord on each of the ten slot keys (Ctrl+I... attached wargear), so the modifier guard switches the whole InGameCommandsBuilding map off while Ctrl is held; it took the empty map for one the game had switched off and left it off (1.6.1, a player's report).",
+  "order": 5,
+  "profile": {
+    "AutoCastByDefault": []
+  },
+  "arena": {
+    "playerFaction": "Necron",
+    "enemyFaction": "AdeptusMechanicus"
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "setResource",
+      "type": "Dominion",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "O",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "the slot key opens the placement",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "O",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "still after Ctrl was held",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+1",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "O",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "still after a control group key",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+Shift+F10",
+      "after": 2
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+Shift+F10",
+      "after": 2
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "O",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "still after the editor was opened with its Ctrl+Shift key",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "name": "qa_combo_multibuilding_spread_ctrl_fair",
+  "description": "Multi-building selection (BuildingSelection All) + custom production keys (Q/W) + spread orders + Ctrl+group + Resurrection Galleries Ctrl+Q colliding with SelectAllArmy Ctrl+Q + Fair mode toggle.",
+  "order": 94,
+  "spot": [
+    290,
+    -130,
+    45
+  ],
+  "arena": {
+    "playerFaction": "Necron",
+    "enemyFaction": "AdeptusMechanicus",
+    "spawns": [
+      {
+        "unit": "unit_nec_warrior_gaussflayer_default",
+        "slot": 1,
+        "x": 260,
+        "y": -140
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "BuildingSelection": "All",
+    "BuildingsBar": true,
+    "SelectAllArmy": "Ctrl+Q",
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Slot_0": "Q",
+      "InGameStructureCommands/Structure_Slot_1": "W"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_nec_warrior",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_nec_hq_s1",
+      "at": [
+        [
+          305,
+          -135
+        ]
+      ],
+      "slot": 1,
+      "setup": true
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_nec_restoration_s1",
+      "at": [
+        [
+          305,
+          -115
+        ],
+        [
+          285,
+          -115
+        ]
+      ],
+      "slot": 1,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Dominion",
+      "amount": 9000,
+      "tolerance": 200
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 9000,
+      "tolerance": 200
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "select",
+      "unit": "bdg_nec_hq_s1",
+      "type": "Structure",
+      "count": 2,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Q",
+      "after": 0.15
+    },
+    {
+      "do": "press",
+      "keys": "Q",
+      "after": 1.0
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_hq_s1",
+      "label": "custom production key Q spreads across both selected HQs",
+      "queues": "1,1",
+      "selected": 2
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+Digit2",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Q",
+      "after": 0.15
+    },
+    {
+      "do": "press",
+      "keys": "Q",
+      "after": 1.0
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_hq_s1",
+      "label": "after Ctrl+2, custom production key Q still spreads across both",
+      "queues": "2,2",
+      "selected": 2
+    },
+    {
+      "do": "select",
+      "unit": "bdg_nec_restoration_s1",
+      "type": "Structure",
+      "count": 2,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+Q",
+      "after": 1.0
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_nec_restoration_s1",
+      "label": "Ctrl+Q sets restoration unit on BOTH galleries",
+      "counts": {
+        "resurrects unit_nec_scarabs_standard_default": 2
+      }
+    },
+    {
+      "do": "assert",
+      "label": "Ctrl+Q on multiple galleries should NOT also trigger SelectAllArmy and steal selection",
+      "what": "selection",
+      "count": 2,
+      "include": [
+        "bdg_nec_restoration_s1"
+      ],
+      "exclude": [
+        "unit_nec_warrior"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open editor before Fair"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Fair",
+      "label": "enable Fair mode"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "select",
+      "unit": "bdg_nec_hq_s1",
+      "type": "Structure",
+      "count": 2,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "snapshot",
+      "name": "fair_orders"
+    },
+    {
+      "do": "press",
+      "keys": "Q",
+      "after": 0.25
+    },
+    {
+      "do": "press",
+      "keys": "Q",
+      "after": 1.0
+    },
+    {
+      "do": "assert",
+      "label": "Fair mode: Q isn't spread over the selected buildings",
+      "what": "log",
+      "since": "fair_orders",
+      "contains": "one of 2 selected",
+      "absent": true
+    }
+  ]
+}

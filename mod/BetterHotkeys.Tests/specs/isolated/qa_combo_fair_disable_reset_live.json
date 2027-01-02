@@ -1,0 +1,368 @@
+{
+  "name": "qa_combo_fair_disable_reset_live",
+  "description": "Fair -> Disable -> Enable -> Disable -> Reset transitions verified live in-game on GameActionKeys (SelectHq), BuildMenu item key, GenericUnitLayout, mod global hotkey, and BuildingsBar.",
+  "order": 91,
+  "spot": [
+    145,
+    105,
+    20
+  ],
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 145,
+        "y": 105
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 152,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "AutoCastToggleModifier": "Alt",
+    "SelectAllArmy": "F6",
+    "BuildingsBar": true,
+    "GameActionKeys": {
+      "Gameplay/SelectHq": "F7"
+    },
+    "GenericUnitLayout": {
+      "Order_Slot_5": "Ctrl+F9"
+    },
+    "Units": {
+      "buildmenu:AdeptusMechanicus": {
+        "bdg_adm_production1_s1": {
+          "Key": "K"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Normal: GameActionKeys F7 selects HQ",
+      "what": "selection",
+      "include": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "F6",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Normal: F6 selects army (Vanguard, not Datasmith)",
+      "what": "selection",
+      "include": [
+        "unit_adm_skivanguard"
+      ],
+      "exclude": [
+        "unit_adm_datasmith"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open editor before Fair ON"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Fair",
+      "label": "Fair ON"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Fair ON: GameActionKeys F7 still selects HQ",
+      "what": "selection",
+      "include": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "F6",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Fair ON: F6 (mod global) is blocked, HQ stays selected",
+      "what": "selection",
+      "include": [
+        "bdg_adm_hq"
+      ],
+      "exclude": [
+        "unit_adm_skivanguard"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open editor before Disable ON"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "Fair ON -> Disable ON"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Disabled: GameActionKeys F7 reverted, does NOT select HQ",
+      "what": "selection",
+      "include": [
+        "unit_adm_datasmith"
+      ],
+      "exclude": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "K",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Disabled: custom build menu item key K does not fire",
+      "what": "log",
+      "since": "press",
+      "contains": "Key K -> bdg_adm_production1_s1",
+      "absent": true
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.5
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open editor before Disable OFF"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "Disable OFF (re-enable after Fair->Disable)"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Re-enabled: GameActionKeys F7 selects HQ again",
+      "what": "selection",
+      "include": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "F6",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Re-enabled after Fair->Disable: still Fair, F6 does nothing",
+      "what": "selection",
+      "include": [
+        "bdg_adm_hq"
+      ],
+      "exclude": [
+        "unit_adm_skivanguard"
+      ]
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "Re-enabled: still Fair, no BuildingsBar",
+      "after": 0.1,
+      "contains": [
+        "bars on screen: 0"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open editor before Disable ON for Reset"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "Disable ON again before Reset"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Reset",
+      "label": "Click Reset while Disabled"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|ConfirmResetYes",
+      "label": "Confirm Reset while Disabled"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "After Disable->Reset: F7 cleared, does not select HQ",
+      "what": "selection",
+      "include": [
+        "unit_adm_datasmith"
+      ],
+      "exclude": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "F6",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "After Disable->Reset: F6 cleared, Datasmith stays selected",
+      "what": "selection",
+      "include": [
+        "unit_adm_datasmith"
+      ],
+      "exclude": [
+        "unit_adm_skivanguard"
+      ]
+    },
+    {
+      "do": "buildings",
+      "unit": "bdg_adm_hq",
+      "label": "After Disable->Reset: BuildingsBar reset to off",
+      "after": 0.1,
+      "contains": [
+        "bars on screen: 0"
+      ]
+    }
+  ]
+}

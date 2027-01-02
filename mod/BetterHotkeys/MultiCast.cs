@@ -132,7 +132,7 @@ public static class MultiCast
         }
         finally
         {
-            try { battle.RequestSelect(SelectMode.Replace, IntList(selected.ToArray()), slot); }
+            try { battle.RequestSelect(SelectMode.Replace, IntList(MainLast(selected, NextMain(main, owners, ready, casters)).ToArray()), slot); }
             catch (Exception e) { Plugin.L.LogError(e); }
             Inside = false;
         }
@@ -201,7 +201,7 @@ public static class MultiCast
         }
         finally
         {
-            try { battle.RequestSelect(SelectMode.Replace, IntList(selected.ToArray()), slot); }
+            try { battle.RequestSelect(SelectMode.Replace, IntList(MainLast(selected, NextMain(main, owners, ready, casters)).ToArray()), slot); }
             catch (Exception e) { Plugin.L.LogError(e); }
             Inside = false;
         }
@@ -283,6 +283,21 @@ public static class MultiCast
         for (var i = 0; i < list.Count; i++) result.Add(list[i]);
         return result;
     }
+
+    /// <summary>The main selection after a multicast: the same one while it can still cast, since the game refuses the next
+    /// press when the main squad can't; else a squad that can, of the same type if there is one.</summary>
+    private static int NextMain(int main, List<(int entity, IAbilityActor actor)> owners,
+        List<(int entity, IAbilityActor actor)> ready, List<(int entity, IAbilityActor actor)> casters)
+    {
+        var left = ready.Select(o => o.entity).Except(casters.Select(o => o.entity)).ToList();
+        if (left.Count == 0 || left.Contains(main) || owners.All(o => o.entity != main)) return main;
+        var type = GameState.EntityIdentifier(main);
+        return left.OrderBy(e => GameState.EntityIdentifier(e) == type ? 0 : 1).First();
+    }
+
+    /// <summary>The list to select again: the game makes its last entity the main selection.</summary>
+    internal static List<int> MainLast(List<int> selected, int main) =>
+        selected.Contains(main) ? selected.Where(e => e != main).Append(main).ToList() : selected;
 
     public static Il2CppSystem.Collections.Generic.List<int> IntList(params int[] ids)
     {

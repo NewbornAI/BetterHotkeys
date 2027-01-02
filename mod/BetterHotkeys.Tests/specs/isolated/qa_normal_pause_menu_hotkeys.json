@@ -1,0 +1,187 @@
+{
+  "name": "qa_normal_pause_menu_hotkeys",
+  "description": "Mod hotkeys (stance, select all army, building key) do nothing behind the game's pause menu, and work again once it is closed.",
+  "order": 94,
+  "spot": [
+    145,
+    105,
+    20
+  ],
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 145,
+        "y": 105
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 152,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectAllArmy": "F6",
+    "StanceHold": "H",
+    "Buildings": {
+      "bdg_adm_hq": "Ctrl+F3"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "Datasmith spawned",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "waitUntil",
+      "label": "Vanguard spawned",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "pause menu is open",
+      "what": "appState",
+      "equals": "Paused",
+      "setup": true
+    },
+    {
+      "do": "press",
+      "keys": "H",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "stance hotkey H should NOT fire while Pause menu is open",
+      "what": "log",
+      "since": "press",
+      "contains": "Stance key",
+      "absent": true
+    },
+    {
+      "do": "press",
+      "keys": "F6",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "select all army F6 doesn't fire while the pause menu is open",
+      "what": "log",
+      "since": "press",
+      "contains": "Select all army",
+      "absent": true
+    },
+    {
+      "do": "assert",
+      "label": "SelectAllArmy F6 should NOT change selection while Pause menu is open",
+      "what": "selection",
+      "include": [
+        "unit_adm_datasmith"
+      ],
+      "exclude": [
+        "unit_adm_skivanguard"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F3",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "building key Ctrl+F3 doesn't fire while the pause menu is open",
+      "what": "log",
+      "since": "press",
+      "contains": "Building hotkey",
+      "absent": true
+    },
+    {
+      "do": "assert",
+      "label": "Building key Ctrl+F3 should NOT select HQ while Pause menu is open",
+      "what": "selection",
+      "exclude": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "resumed from pause menu",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "assert",
+      "label": "after the pause: nothing pressed in it was carried out",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "unit_adm_datasmith"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "H",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "after the pause: H works again",
+      "what": "log",
+      "since": "press",
+      "contains": "Stance key"
+    },
+    {
+      "do": "press",
+      "keys": "F6",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "after the pause: F6 works again",
+      "what": "selection",
+      "include": [
+        "unit_adm_skivanguard"
+      ],
+      "exclude": [
+        "unit_adm_datasmith"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "name": "multicast_keeps_main",
+  "description": "Single multicast with a mixed selection (two Technoarcheologists, a Vanguard): the main unit stays one that has the ability and can cast, so the next press of the same key casts with the other Technoarcheologist.",
+  "order": 93,
+  "spot": [
+    166,
+    108,
+    25
+  ],
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "removePlayerArmy": true,
+    "ignoreUpgradeResearch": true,
+    "spawns": [
+      {
+        "unit": "unit_adm_tchnoarchuniq_default",
+        "slot": 1,
+        "x": 165,
+        "y": 108
+      },
+      {
+        "unit": "unit_adm_tchnoarchuniq_default",
+        "slot": 1,
+        "x": 169,
+        "y": 108
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 175,
+        "y": 108
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "QuickCast": true,
+    "SingleCastRepeatSeconds": 0,
+    "Units": {
+      "unit_adm_tchnoarchuniq_default": {
+        "abi_adm_tchnoarchuniq_infoslaveskull": {
+          "Key": "K",
+          "SeveralUnits": "Single"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_tchnoarchuniq",
+      "min": 2,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_tchnoarchuniq",
+      "count": 2,
+      "also": "unit_adm_skivanguard"
+    },
+    {
+      "do": "assert",
+      "label": "a Technoarcheologist is the main unit",
+      "what": "selection",
+      "count": 3,
+      "include": [
+        "unit_adm_skivanguard"
+      ],
+      "mainIs": "unit_adm_tchnoarchuniq",
+      "setup": true
+    },
+    {
+      "do": "cursor",
+      "world": [
+        166,
+        100
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "K",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "K casts with one of them",
+      "what": "log",
+      "since": "press",
+      "contains": "Single: abi_adm_tchnoarchuniq_infoslaveskull cast by"
+    },
+    {
+      "do": "assert",
+      "label": "the main unit is the Technoarcheologist that can still cast, all still selected",
+      "what": "selection",
+      "count": 3,
+      "main": "changed",
+      "mainIs": "unit_adm_tchnoarchuniq"
+    },
+    {
+      "do": "cursor",
+      "world": [
+        167,
+        101
+      ],
+      "focus": false
+    },
+    {
+      "do": "press",
+      "keys": "K",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "K again casts with the other one",
+      "what": "log",
+      "since": "press",
+      "contains": "2 selected squad(s) have it, 1 can cast now"
+    },
+    {
+      "do": "assert",
+      "label": "nobody left to cast: the main unit stays",
+      "what": "selection",
+      "count": 3,
+      "main": "same",
+      "mainIs": "unit_adm_tchnoarchuniq"
+    }
+  ]
+}

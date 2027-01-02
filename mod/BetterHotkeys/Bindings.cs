@@ -45,7 +45,8 @@ public static class Bindings
             {
                 var map = action.actionMap?.name ?? "";
                 var full = $"{map}/{action.name}";
-                var chords = ReadChords(action);
+                // Kept for the modifier guard: a modifier pressed after a new card read every action again.
+                var chords = CachedChords(action, false);
                 Live[full] = chords;
                 if (!GlobalMaps.Contains(map)) continue;
                 GlobalActions[full] = action;
@@ -81,9 +82,9 @@ public static class Bindings
     private static readonly Dictionary<string, Chord> AnyState = new();
 
     /// <summary>Forget the keys read by <see cref="SlotChordAnywhere"/> (the player may have changed them).</summary>
-    public static void ForgetAnywhere() { AnyState.Clear(); ChordCache.Clear(); }
+    public static void ForgetAnywhere() { AnyState.Clear(); ChordCache.Clear(); Live.Clear(); } // (a card's build reads Live again)
 
-    private static readonly Dictionary<(IntPtr, bool), List<Chord>> ChordCache = new();
+    private static readonly Dictionary<IntPtr, (List<Chord> chords, List<Chord> all)> ChordCache = new();
 
     /// <summary>Key bindings may have changed (a rebind, a Controls-menu load or save, a new battle).</summary>
     internal static void Changed() => ChordCache.Clear();
@@ -92,9 +93,8 @@ public static class Bindings
     /// when a modifier goes down, about 8 ms uncached.</summary>
     internal static List<Chord> CachedChords(InputAction action, bool includeMultiPart)
     {
-        var key = (action.Pointer, includeMultiPart);
-        if (!ChordCache.TryGetValue(key, out var list)) ChordCache[key] = list = ReadChords(action, includeMultiPart);
-        return list;
+        if (!ChordCache.TryGetValue(action.Pointer, out var c)) ChordCache[action.Pointer] = c = Read(action);
+        return includeMultiPart ? c.all : c.chords;
     }
 
     private static List<InputActionAsset> _assets;
@@ -169,7 +169,17 @@ public static class Bindings
 
     internal static List<Chord> ReadChords(InputAction action, bool includeMultiPart = false)
     {
+        var (chords, all) = Read(action);
+        return includeMultiPart ? all : chords;
+    }
+
+    /// <summary>An action's keys, and the same with each key of its multi-part composites (Camera W A S D). One list
+    /// when it has none.</summary>
+    private static (List<Chord> chords, List<Chord> all) Read(InputAction action)
+    {
         var result = new List<Chord>();
+        List<Chord> all = null;
+        void Add(Chord c) { result.Add(c); all?.Add(c); }
         var bindings = action.bindings.ToArray();
         for (var i = 0; i < bindings.Length; i++)
         {
@@ -178,7 +188,7 @@ public static class Bindings
             if (!b.isComposite)
             {
                 var k = Chord.KeyFromPath(b.effectivePath);
-                if (k.Valid && !k.IsModifier) result.Add(new Chord(k));
+                if (k.Valid && !k.IsModifier) Add(new Chord(k));
                 continue;
             }
             // Composite: either a modifier chord ("OneModifier"/"TwoModifiers": modifier part(s) + binding/button)
@@ -203,10 +213,13 @@ public static class Bindings
                 else parts.Add((name, k));
             }
             if (!other && parts.Count == 1 && (parts[0].name == "binding" || parts[0].name == "button" || ctrl || shift || alt))
-                result.Add(new Chord(parts[0].key, ctrl, shift, alt));
-            else if (!other && includeMultiPart)
-                foreach (var (_, k) in parts) result.Add(new Chord(k));
+                Add(new Chord(parts[0].key, ctrl, shift, alt));
+            else if (!other && parts.Count > 0)
+            {
+                all ??= new List<Chord>(result);
+                foreach (var (_, k) in parts) all.Add(new Chord(k));
+            }
         }
-        return result;
+        return (result, all ?? result);
     }
 }

@@ -29,7 +29,7 @@ namespace BetterHotkeys;
 public class Plugin : BasePlugin
 {
     public const string Guid = "dow4.betterhotkeys";
-    public const string Version = "1.6.1";
+    public const string Version = "1.6.2";
     internal static ManualLogSource L;
     internal static ConfigEntry<bool> EngineEnabled;
     internal static ConfigEntry<bool> DebugLog;
@@ -632,19 +632,20 @@ public class HotkeyRunner : MonoBehaviour
             // Typing (chat): no key is a hotkey, the rest of the tick goes on.
             var typing = TextInput.Update();
             if (!typing) Editor.CheckOpenKey(kb);
+            typing |= PauseMenu.Open; // nor behind the pause menu (the editor does open there)
             Part("editor"); // opening it takes long
             if (Engine.Profile.Disabled)
             {
                 ModifierGuard.Release();
                 QuickCast.Update();
-                if (Battle.Instance == null) { UnitCatalog.WarmUp(); Part("unit catalog"); }
+                if (Battle.Instance == null) { UnitCatalog.WarmUp(); Part("unit catalog"); ModifierGuard.WarmUp(); }
                 return;
             }
             if (Battle.Instance == null || GameState.Selection == null || GameState.BattleManager == null)
             {
                 ModifierGuard.Release();
                 QuickCast.Update();
-                if (Battle.Instance == null) { UnitCatalog.WarmUp(); Part("unit catalog"); }
+                if (Battle.Instance == null) { UnitCatalog.WarmUp(); Part("unit catalog"); ModifierGuard.WarmUp(); }
                 return;
             }
             QuickCast.Update();

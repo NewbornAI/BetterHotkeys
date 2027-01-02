@@ -176,7 +176,12 @@ public static class Engine
     public static bool CardTakes(Chord c)
     {
         foreach (var e in Card)
-            if (!e.Passive && !e.Blocked && (e.Tier < Tier.Global || e.Shared) && e.Chord.Equals(c)) return true;
+        {
+            if (e.Passive || e.Blocked) continue;
+            if ((e.Tier < Tier.Global || e.Shared) && e.Chord.Equals(c)) return true;
+            // Ctrl + a production key sets the unit in every selected gallery.
+            if (c.Ctrl && !c.Shift && !c.Alt && e.Chord.Equals(new Chord(c.Key)) && Buildings.TakesCtrl(e)) return true;
+        }
         return false;
     }
 
@@ -418,10 +423,11 @@ public static class Engine
             if (e.Passive || !e.Chord.Valid) continue;
             if (taken.TryGetValue((e.Map, e.Chord), out var winner))
             {
-                if (e.Button.Kind == "structure-upgrade" && winner.Button.Kind == "structure-upgrade")
+                if (e.Button is StructureUpgradeButton su && su.IsPowerNodeUpgrade &&
+                    winner.Button is StructureUpgradeButton wu && wu.IsPowerNodeUpgrade)
                 {
-                    // Multiple building upgrade places on the same key: fire one after another (first available),
-                    // as the base game does. The mod owns the whole group so a single press never fires both the
+                    // Power Node generator slots on the same key: fire one after another (first free), as the
+                    // base game does. The mod owns the whole group so a single press never fires both the
                     // game's first place and the mod's later places.
                     winner.GameOwned = false;
                     e.GameOwned = false;
@@ -591,14 +597,14 @@ public static class Engine
             if (c.Ctrl != ec || c.Alt != ea || c.Shift != es) continue;
             if (toggle) { ToggleAutoCast(e); return; }
             if (e.GameOwned) continue; // the game's own input action fires it (see GameHotkey)
-            if (e.Button is StructureUpgradeButton)
+            if (e.Button is StructureUpgradeButton sb && sb.IsPowerNodeUpgrade)
             {
                 if (firedStructureUpgrades != null && firedStructureUpgrades.Contains(c)) continue;
                 (firedStructureUpgrades ??= new()).Add(c);
-                // When several building upgrade places share one key, fire the first free one (never cancel an
+                // When several Power Node generator slots share one key, fire the first free one (never cancel an
                 // already-upgrading slot on a repeat press), matching the base game's single-key queueing.
                 var group = Card.Where(x => !x.Passive && !x.Blocked && !x.GameOwned &&
-                                 x.Button is StructureUpgradeButton && x.Chord.Equals(c))
+                                 x.Button is StructureUpgradeButton u && u.IsPowerNodeUpgrade && x.Chord.Equals(c))
                     .OrderBy(x => x.SlotIndex).ToList();
                 var shared = group.Count > 1;
                 foreach (var u in group)

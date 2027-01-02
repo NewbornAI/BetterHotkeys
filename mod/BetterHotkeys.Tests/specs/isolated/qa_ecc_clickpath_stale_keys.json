@@ -1,0 +1,120 @@
+{
+  "name": "qa_ecc_clickpath_stale_keys",
+  "description": "ECC Click-Path Audit repro: (1) reverting a GameActionKeys building command while the editor stays open shows the stale mod key (F7) on the Units tab because RecordedKey is gated on p.Disabled; (2) clicking Disable while a unit command slot (InGameCommands/Order_Slot_2) is rebound via GameActionKeys leaves the stale mod key (Mouse 4) on the Units tab because SlotChordAnywhere reads the un-reverted live InputAction.",
+  "spot": [
+    145,
+    105,
+    15
+  ],
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 145,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Order_Slot_0": "F7",
+      "InGameCommands/Order_Slot_2": "Mouse4"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "Vanguard exists",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "editor",
+      "tab": "units",
+      "unit": "bdg_adm_hq_s1",
+      "label": "Before revert: HQ card shows custom F7 on Structure_Order_Slot_0"
+    },
+    {
+      "do": "assert",
+      "label": "HQ card shows F7 before revert",
+      "what": "uiText",
+      "contains": [
+        "F7"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "Switch to Global tab"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "action|InGameStructureCommands/Structure_Order_Slot_0",
+      "label": "Open capture for Structure_Order_Slot_0"
+    },
+    {
+      "do": "press",
+      "keys": "R",
+      "after": 0.3
+    },
+    {
+      "do": "editor",
+      "tab": "units",
+      "unit": "bdg_adm_hq_s1",
+      "label": "CLICK-PATH-001: after reverting Structure_Order_Slot_0 to R without closing editor, HQ card must not still show stale F7"
+    },
+    {
+      "do": "assert",
+      "label": "HQ card shows the game's own R again",
+      "what": "uiText",
+      "contains": [
+        "/ R /"
+      ]
+    },
+    {
+      "do": "assert",
+      "label": "CLICK-PATH-001: HQ card must lack stale F7 right after revert",
+      "what": "uiText",
+      "lacks": [
+        "F7"
+      ]
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "Switch to Global tab for Disable"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Disable",
+      "label": "Click Disable with Order_Slot_2 rebound to Mouse4"
+    },
+    {
+      "do": "editor",
+      "tab": "units",
+      "unit": "unit_adm_skivanguard_radium_default",
+      "label": "CLICK-PATH-002: right after Disable, Vanguard card must show game key instead of stale Mouse 4"
+    },
+    {
+      "do": "assert",
+      "label": "CLICK-PATH-002: Vanguard card must lack stale Mouse 4 right after Disable",
+      "what": "uiText",
+      "lacks": [
+        "Mouse 4"
+      ]
+    },
+    {
+      "do": "editor",
+      "close": true
+    }
+  ]
+}

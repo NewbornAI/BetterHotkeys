@@ -189,7 +189,8 @@ Steps (`"do"`):
 | `wait` | `seconds` | |
 | `note` | `text` | puts a message in the results |
 | `buildMenuLayoutCheck` | `on` (default true) | switches on the mod's build menu layout check (it searches the scene once a second, so it is off for players and reset at each test start); the build_menu_layout_* specs use it |
-| `select` | `unit` (id prefix), `count` (-1 all), `skip` | own units in the spot, by entity id, through the selection manager |
+| `multiplayer` | `on` (default true), `fair` | the mod takes the skirmish for a multiplayer match (Fair mode on by default); `fair` checks whether Fair mode is in effect; reset at each test start |
+| `select` | `unit` (id prefix), `count` (-1 all), `skip`, `also` (id prefix, all of them after the others) | own units in the spot, by entity id, through the selection manager |
 | `cursor` | `world` (`[x, y]` map coordinates) or `screen` (`[fx, fy]`), `focus`, `button` (`down`/`up`), `click`, `after` | moves the game's virtual pointer; with `click`, presses the left button there |
 | `press` | `keys` (`"Ctrl+F8"`, `"Alt+{repair}"`, `"CapsLock+Digit1"`, `"Mouse4"`), `holdFrames`, `repeat`, `interval`, `after` | snapshots the state first (for `toggled`, `upgradePlan`, `log since press`); mouse buttons 1-5 are injected as Input System mouse states |
 | `nativeGameAction` | `action` (full path, e.g. `InGameCommands/Order_Slot_2`; enabled in the current context), `keys` (one plain key or mouse button), `after` | rebinds the game's own action directly, as the Controls menu would, without touching profile.json; restored before the next test and at run end |
@@ -296,6 +297,8 @@ The table below highlights selected specs. Every `specs/*.json` is also run by d
 | `isolated/idle_builder_cycle` | the closest-idle-builder hotkey selects the repair-capable builder nearest the mouse pointer, then the next nearest, never the construct-only Shootaboy |
 | `isolated/select_all_army_ork` | Orks: the SelectAllArmy key selects the Shootaboy (a constructor, but army) and leaves out the workers, Gretchin and Mekboy (builders that repair) |
 | `isolated/modifier_game_chord` | a game action rebound to Alt+Q cycles the selection without also firing the plain-Q Attack-Move (modifier guard) |
+| `isolated/build_menu_after_ctrl` | the game's build menu slot keys still open the placement after Ctrl was held, after Ctrl + a group key, and after the editor was opened with its Ctrl+Shift key (`PlacementProbe` logs `Construction placement opened`) |
+| `isolated/build_menu_item_after_pause` | a build menu item's own key goes to the item of the menu on screen, also after the pause menu made the game build its HUD again (`BuildMenuItemProbe` logs which menu got the key) |
 | `isolated/mouse_keys` | Mouse 1/2/3 set stances, Mouse 4 selects the closest idle builder, Mouse 5 retreats through a card ability; the game's Gameplay left/right/middle mouse actions are reported in `conflicts.txt` |
 | `isolated/chat_typing` | with the chat box selected, a build menu item's key, a stance key and a chord do nothing and the box stays selected; they work again after Escape |
 | `isolated/auto_group_reserve_nec`, `isolated/auto_group_reserve_spm` | a unit of an auto-add type joins its group again when it comes back from the reserve; Space Marines also: one produced into the reserve joins once deployed |

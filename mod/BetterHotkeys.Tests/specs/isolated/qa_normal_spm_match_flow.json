@@ -1,0 +1,291 @@
+{
+  "name": "qa_normal_spm_match_flow",
+  "description": "Realistic Space Marine match workflow combining Mouse4 SelectHq, Ctrl+Shift+1 auto-add control group, Ctrl+F3 building key + Q production, faction build menu after Ctrl chords, editor Escape without pause, chat typing without firing hotkeys, pause/resume HUD rebuild, and Space Marine custom build-menu item key after pause.",
+  "order": 93,
+  "arena": {
+    "playerFaction": "SpaceMarine",
+    "enemyFaction": "Necron"
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "BuildingsBar": true,
+    "AutoAddToGroupModifier": "Ctrl+Shift",
+    "StanceHold": "H",
+    "Buildings": {
+      "bdg_spm_hq": "Ctrl+F3"
+    },
+    "GameActionKeys": {
+      "Gameplay/SelectHq": "Mouse4",
+      "InGameStructureCommands/Structure_Slot_0": "Q"
+    },
+    "Units": {
+      "buildmenu:SpaceMarine": {
+        "bdg_spm_production1_s1": {
+          "Key": "G"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "press",
+      "keys": "Mouse4",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Mouse4 selects Space Marine HQ",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "bdg_spm_hq"
+      ]
+    },
+    {
+      "do": "select",
+      "unit": "unit_spm_",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+Shift+Digit1",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F3",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "Ctrl+F3 building key selects Space Marine HQ",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "bdg_spm_hq"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "Digit1",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Digit1 selects the auto-grouped Space Marine squad",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "unit_spm_"
+      ]
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "P",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "Space Marine faction build menu slot key works after Ctrl+Shift+1 and Ctrl+F3",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 0.8
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open editor mid-match"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "Escape closes editor without pausing game",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "chat"
+    },
+    {
+      "do": "press",
+      "keys": "Digit1",
+      "after": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "Enter",
+      "after": 0.5
+    },
+    {
+      "do": "assert",
+      "label": "chat box opened",
+      "what": "chat",
+      "contains": [
+        "box selected",
+        "layer on"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "H",
+      "after": 0.4
+    },
+    {
+      "do": "assert",
+      "label": "stance key H does not fire while typing in chat",
+      "what": "log",
+      "since": "press",
+      "contains": "Stance key",
+      "absent": true
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Escape closes chat without pausing",
+      "what": "chat",
+      "contains": [
+        "box not selected",
+        "layer off"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "H",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "stance key H works again immediately after closing chat",
+      "what": "log",
+      "since": "press",
+      "contains": "Stance key: Stationary"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "Escape opens pause menu",
+      "what": "appState",
+      "equals": "Paused"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 2
+    },
+    {
+      "do": "assert",
+      "label": "Escape closes pause menu (HUD rebuilt)",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "G",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "Space Marine after pause/chat/editor: custom build item key G reaches current menu",
+      "what": "log",
+      "since": "press",
+      "contains": "Build menu key reached the current menu",
+      "timeout": 2
+    },
+    {
+      "do": "assert",
+      "label": "Space Marine after pause/chat/editor: custom build item key G opens placement",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 0.8
+    }
+  ]
+}

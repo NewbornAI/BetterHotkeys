@@ -1,0 +1,222 @@
+{
+  "name": "qa_normal_powernode_and_turret_upgrades",
+  "description": "1.6.2 Power Nodes only shared-key rule in a realistic match: binding Structure_Skill_0/1/2 to the same key (Backquote) still flags normal conflicts on a non-Power-Node multi-slot building (AdMech Small Turret), while Power Node generators share the key without conflict and keep queueing one-by-one across Pause/Resume and in Fair mode.",
+  "order": 92,
+  "spot": [
+    159,
+    95,
+    40
+  ],
+  "arena": {
+    "aiOff": true,
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 157,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "GameActionKeys": {
+      "InGameStructureCommands/Structure_Skill_0": "Backquote",
+      "InGameStructureCommands/Structure_Skill_1": "Backquote",
+      "InGameStructureCommands/Structure_Skill_2": "Backquote"
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_turretsmall_cognishvystubber_s1",
+      "at": [
+        [
+          150,
+          85
+        ]
+      ]
+    },
+    {
+      "do": "spawnStructure",
+      "structure": "bdg_adm_powernode_open_s1",
+      "at": [
+        [
+          170,
+          85
+        ]
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_turretsmall_cognishvystubber_s1",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "assert",
+      "what": "card",
+      "contains": [
+        "blocked True"
+      ],
+      "label": "non-Power-Node multi-slot turret flags conflict when Structure_Skill slots share a key",
+      "timeout": 3
+    },
+    {
+      "do": "assert",
+      "what": "log",
+      "since": "start",
+      "contains": "both use `",
+      "label": "conflict is logged for Small Turret"
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_powernode_open_s1",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "assert",
+      "what": "card",
+      "contains": [
+        "upg_adm_powergenerator1 chord ` blocked False owned False passive False shown `",
+        "upg_adm_powergenerator2 chord ` blocked False owned False passive False shown `",
+        "upg_adm_powergenerator3 chord ` blocked False owned False passive False shown `"
+      ],
+      "label": "Power Node generators share Backquote without conflict",
+      "timeout": 3
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator1",
+      "total": 1,
+      "timeout": 3,
+      "label": "first press queues generator 1"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "paused mid-match",
+      "what": "appState",
+      "equals": "Paused"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 2
+    },
+    {
+      "do": "assert",
+      "label": "resumed mid-match",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_powernode_open_s1",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator2",
+      "total": 1,
+      "timeout": 3,
+      "label": "after pause/resume: second press queues generator 2"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "label": "open Global tab"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Fair",
+      "label": "switch Fair mode on"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "select",
+      "unit": "bdg_adm_powernode_open_s1",
+      "type": "Structure",
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "press",
+      "keys": "Backquote",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "what": "upgrades",
+      "upgrade": "upg_adm_powergenerator3",
+      "total": 1,
+      "timeout": 3,
+      "label": "in Fair mode: third press queues generator 3"
+    }
+  ]
+}

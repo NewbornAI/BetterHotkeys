@@ -214,6 +214,8 @@ public sealed class StructureUpgradeButton : IHudButton
     public string OrderId => HudIds.Real(Vm._upgradeOption?.Identifier) ?? HudIds.Real(Vm._identifier) ?? InputAction;
     public bool IsAutoExecuting => false;
     public string Icon => Vm._upgradeData?.Icon;
+    /// <summary>True for Power Node generator slots (upg_*_powergenerator*), which may share one key to queue sequentially.</summary>
+    internal bool IsPowerNodeUpgrade => OrderId != null && OrderId.IndexOf("_powergenerator", StringComparison.OrdinalIgnoreCase) >= 0;
     /// <summary>True when this upgrade slot is free to start buying (not already upgrading or installed).</summary>
     public bool CanBuy
     {

@@ -1,0 +1,232 @@
+{
+  "name": "qa_normal_builder_ctrl_pause_queue",
+  "description": "Normal-user builder-faction (Adeptus Mechanicus) journey: assign builder to control group with Ctrl+1, open/close editor with Ctrl+Shift+F10, open build menu and verify game slot key works after Ctrl, pause/resume (HUD rebuild), re-select builder via group 1, verify custom build-menu item key reaches current menu and opens placement, then Shift-queue two Pylons with the custom item key.",
+  "order": 90,
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "enemyFaction": "Necron",
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 166,
+        "y": 95
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 174,
+        "y": 95
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "SelectAllArmy": "F6",
+    "Units": {
+      "buildmenu:AdeptusMechanicus": {
+        "bdg_adm_pylon_s1": {
+          "Key": "F7"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "label": "Datasmith spawned",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 40,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 3000,
+      "tolerance": 100
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 3000,
+      "tolerance": 100
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+Digit1",
+      "after": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+F10",
+      "after": 1.5
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "Escape closed editor without opening pause menu",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "O",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "builder faction: game build slot key opens placement after Ctrl+1 and editor chord",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.8
+    },
+    {
+      "do": "select",
+      "unit": "nothing_selected",
+      "count": 0,
+      "anywhere": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 1.5
+    },
+    {
+      "do": "assert",
+      "label": "pause menu opened",
+      "what": "appState",
+      "equals": "Paused"
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 2
+    },
+    {
+      "do": "assert",
+      "label": "pause menu closed (HUD rebuilt)",
+      "what": "appState",
+      "notEquals": "Paused"
+    },
+    {
+      "do": "press",
+      "keys": "Digit1",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "control group 1 re-selects Datasmith after pause",
+      "what": "selection",
+      "count": 1,
+      "include": [
+        "unit_adm_datasmith"
+      ]
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "builder faction after pause: custom build item key reaches current menu",
+      "what": "log",
+      "since": "press",
+      "contains": "Build menu key reached the current menu",
+      "timeout": 2
+    },
+    {
+      "do": "assert",
+      "label": "builder faction after pause: custom build item key opens placement",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.8
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftShift"
+    },
+    {
+      "do": "press",
+      "keys": "F7",
+      "after": 1
+    },
+    {
+      "do": "cursor",
+      "click": true,
+      "after": 1,
+      "screen": [
+        0.34,
+        0.4
+      ]
+    },
+    {
+      "do": "cursor",
+      "click": true,
+      "after": 1,
+      "screen": [
+        0.3,
+        0.27
+      ]
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftShift"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "assert",
+      "label": "two Pylons placed with Shift + custom item key after Ctrl and pause",
+      "what": "units",
+      "structures": true,
+      "unit": "bdg_adm_pylon",
+      "min": 2,
+      "timeout": 10
+    }
+  ]
+}

@@ -249,6 +249,7 @@ public class Profile
         AutoCastByDefault ??= new();
         Abilities ??= new();
         Units ??= new();
+        foreach (var k in Units.Where(kv => kv.Value == null).Select(kv => kv.Key).ToList()) Units.Remove(k); // "unit": null, by hand
         AutoGroups ??= new();
         // "All" was 1.3's default, not a choice we can recognise: only the other modes are kept.
         if (ParseMode(SeveralUnits) is SeveralUnitsMode.Single or SeveralUnitsMode.Closest) AbilityMulticast = SeveralUnits;

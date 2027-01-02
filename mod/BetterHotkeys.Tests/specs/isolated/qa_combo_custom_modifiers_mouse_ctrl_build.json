@@ -1,0 +1,224 @@
+{
+  "name": "qa_combo_custom_modifiers_mouse_ctrl_build",
+  "description": "Custom QueueModifier (Alt), AutoCastToggleModifier (Ctrl), AutoAddToGroupModifier (Mouse4), Mouse5 game action (SelectHq), build menu item key with Alt queue modifier, and ModifierGuard recovery after Ctrl auto-cast toggle.",
+  "order": 92,
+  "spot": [
+    160,
+    105,
+    30
+  ],
+  "arena": {
+    "playerFaction": "AdeptusMechanicus",
+    "removePlayerArmy": true,
+    "spawns": [
+      {
+        "unit": "unit_adm_datasmith_standard_default",
+        "slot": 1,
+        "x": 157,
+        "y": 105
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 165,
+        "y": 105
+      },
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 172,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": [],
+    "QueueModifier": "Alt",
+    "AutoCastToggleModifier": "Ctrl",
+    "AutoAddToGroupModifier": "Mouse4",
+    "GameActionKeys": {
+      "Gameplay/SelectHq": "Mouse5"
+    },
+    "Units": {
+      "buildmenu:AdeptusMechanicus": {
+        "bdg_adm_production1_s1": {
+          "Key": "G"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_datasmith",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 2,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "setResource",
+      "type": "Requisition",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "setResource",
+      "type": "Power",
+      "amount": 5000,
+      "tolerance": 200
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_skivanguard",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "press",
+      "keys": "Mouse4+Digit1",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Mouse4 as AutoAddToGroupModifier sets auto-group 1",
+      "what": "log",
+      "contains": "Auto-add to group 1 (via"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "keys": "Digit1",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Digit1 selects all Vanguards via Mouse4 auto-group",
+      "what": "selection",
+      "allOwn": "unit_adm_skivanguard"
+    },
+    {
+      "do": "press",
+      "keys": "Mouse5",
+      "after": 0.6
+    },
+    {
+      "do": "assert",
+      "label": "Mouse5 game action selects HQ",
+      "what": "selection",
+      "include": [
+        "bdg_adm_hq"
+      ]
+    },
+    {
+      "do": "select",
+      "unit": "unit_adm_datasmith",
+      "count": 1
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "Ctrl+{repair}",
+      "after": 0.8
+    },
+    {
+      "do": "assert",
+      "label": "Ctrl as AutoCastToggleModifier toggles Datasmith Repair auto-cast",
+      "what": "autocast",
+      "ability": "repair",
+      "toggled": true,
+      "timeout": 3
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "Alt+G",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "Custom QueueModifier (Alt) + build menu item key G fires item after Ctrl was held",
+      "what": "log",
+      "since": "press",
+      "contains": "Key G -> bdg_adm_production1_s1",
+      "timeout": 2
+    },
+    {
+      "do": "assert",
+      "label": "Alt+G opens construction placement",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.8
+    },
+    {
+      "do": "keyDown",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "keyUp",
+      "keys": "LeftCtrl"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "press",
+      "keys": "B",
+      "after": 1
+    },
+    {
+      "do": "press",
+      "keys": "G",
+      "after": 1
+    },
+    {
+      "do": "assert",
+      "label": "Plain build menu item key G still opens placement after Ctrl held",
+      "what": "log",
+      "since": "press",
+      "contains": "Construction placement opened",
+      "timeout": 2
+    },
+    {
+      "do": "press",
+      "keys": "Escape",
+      "after": 0.6
+    }
+  ]
+}

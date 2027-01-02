@@ -1,0 +1,78 @@
+{
+  "name": "reset_multiplayer_fair",
+  "description": "In multiplayer Fair mode is on by default. Turned off by the player, it is on again after Reset.",
+  "spot": [
+    145,
+    105,
+    20
+  ],
+  "arena": {
+    "spawns": [
+      {
+        "unit": "unit_adm_skivanguard_radium_default",
+        "slot": 1,
+        "x": 145,
+        "y": 105
+      }
+    ]
+  },
+  "profile": {
+    "AutoCastByDefault": []
+  },
+  "steps": [
+    {
+      "do": "waitUntil",
+      "what": "units",
+      "unit": "unit_adm_skivanguard",
+      "min": 1,
+      "timeout": 30,
+      "setup": true
+    },
+    {
+      "do": "multiplayer",
+      "on": true,
+      "fair": true,
+      "label": "multiplayer: Fair is on by default"
+    },
+    {
+      "do": "editor",
+      "tab": "global"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Fair"
+    },
+    {
+      "do": "multiplayer",
+      "on": true,
+      "fair": false,
+      "label": "Fair turned off by the player"
+    },
+    {
+      "do": "editor",
+      "tab": "global",
+      "click": "button|Reset"
+    },
+    {
+      "do": "editor",
+      "click": "button|ConfirmResetYes"
+    },
+    {
+      "do": "multiplayer",
+      "on": true,
+      "fair": true,
+      "label": "Fair is on again after Reset"
+    },
+    {
+      "do": "editor",
+      "close": true
+    },
+    {
+      "do": "multiplayer",
+      "on": false,
+      "fair": false,
+      "label": "single player: no Fair"
+    }
+  ]
+}

@@ -1,3 +1,15 @@
+1.6.2
+- Fix: the build menu's hotkeys stopped working after Ctrl was held (to make a control group, for example), until the pause menu was opened. This happened with the default keys too. Opening the editor with its Ctrl+Shift key could do the same.
+- Fix: a build menu item's own key is now sent to the current menu, not to an old copy left from before the pause menu was opened.
+- Fix: right after Disable, or after going back to the game's key, the editor could still show your custom key until it was closed.
+- Fix: the mod's own hotkeys no longer fire behind the pause menu.
+- Fix: with ability multicast on and different units selected, casting could make another type of unit the main one, and the next press did nothing.
+- Fix: with several Resurrection Galleries selected, Ctrl + a unit's key no longer also fires another mod hotkey on the same keys.
+- Fix: Disable then Enable keeps Fair mode if it was on. In multiplayer, Reset turns Fair mode back on.
+- Smoother: holding Ctrl, Shift or Alt no longer costs a slow frame the first time, or after the unit card changed.
+- Fix: an empty ("null") unit in a hand-edited profile.json no longer stops the hotkeys.
+- Only a Power Node's generators can now share one key and queue one by one; the same key on two upgrades of another building is a conflict again, as before 1.6.1.
+
 1.6.1
 - Fix: binding multiple building upgrade slots (such as all three Power Node generators) to the same key now queues them one by one on each press again instead of blocking slots 2 and 3, and extra presses do not cancel an already-upgrading slot.
 - Fair mode is no longer locked/enforced in Ranked: multiplayer (including Ranked) still defaults Fair mode on, and players can toggle it off at their own risk.
